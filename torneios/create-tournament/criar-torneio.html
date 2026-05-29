@@ -1,0 +1,5778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Criar Torneio | SaberWolf</title>
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --card: #151925;
+      --card-2: #1b2030;
+      --gold: #d6a84f;
+      --gold-soft: rgba(214, 168, 79, 0.15);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.08);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 20px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(214, 168, 79, 0.16), transparent 32%),
+        linear-gradient(180deg, #07080c, #10131b 45%, #07080c);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .topbar,
+    .hero,
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(21, 25, 37, 0.92);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand small {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--gold);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+    }
+
+    .user-badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(214, 168, 79, 0.35);
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 24px;
+      margin-bottom: 22px;
+      background:
+        linear-gradient(135deg, rgba(214, 168, 79, 0.17), rgba(255, 255, 255, 0.03)),
+        #10131b;
+    }
+
+    .hero h2 {
+      margin-bottom: 10px;
+      font-size: 1.75rem;
+    }
+
+    .hero p,
+    .muted,
+    .manager-meta {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin-bottom: 14px;
+      font-size: 1.15rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #e4e4e7;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0d1018;
+      color: var(--text);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(214, 168, 79, 0.65);
+      box-shadow: 0 0 0 3px rgba(214, 168, 79, 0.08);
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      color: #0b0b0f;
+      background: var(--gold);
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #272b38;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
+
+    .actions,
+    .saved-actions,
+    .manager-actions,
+    .bulk-result-actions,
+    .participant-actions,
+    .result-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .actions {
+      margin-top: 20px;
+    }
+
+    .saved-actions {
+      margin-top: 14px;
+    }
+
+    .format-box,
+    .math-hint,
+    .notice,
+    .structure-empty {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      line-height: 1.45;
+    }
+
+    .format-box {
+      margin-bottom: 14px;
+      background: rgba(214, 168, 79, 0.08);
+      border-color: rgba(214, 168, 79, 0.22);
+    }
+
+    .format-box strong,
+    .math-hint strong,
+    .structure-card h4,
+    .match-round-title {
+      color: var(--gold);
+    }
+
+    .format-box span,
+    .math-hint,
+    .structure-empty {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .math-hint {
+      margin-top: -6px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .math-hint.warning {
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.08);
+      border-color: rgba(250, 204, 21, 0.22);
+    }
+
+    .notice {
+      margin-bottom: 18px;
+    }
+
+    .notice.success {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    .notice.danger {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .preview {
+      max-height: 520px;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #080a10;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #d4d4d8;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .saved-list,
+    .participant-list,
+    .structure-output,
+    .match-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .saved-list {
+      margin-top: 14px;
+    }
+
+    .saved-item,
+    .participant-item,
+    .structure-card,
+    .result-match-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+    }
+
+    .saved-item strong,
+    .participant-info strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .saved-item span,
+    .participant-info span {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    .saved-item-top,
+    .participant-item,
+    .manager-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .saved-select-line,
+    .match-select-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-select-line input,
+    .match-select-line input {
+      width: auto;
+      accent-color: var(--gold);
+    }
+
+    .manager {
+      margin-top: 20px;
+    }
+
+    .manager-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .manager-panel {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(8, 10, 16, 0.65);
+    }
+
+    .structure-panel {
+      margin-top: 18px;
+    }
+
+    .structure-output {
+      margin-top: 12px;
+    }
+
+    .structure-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .status-pill.checked {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    .status-pill.pending {
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+    }
+
+    .structure-table {
+      width: 100%;
+      margin-top: 12px;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .structure-table th,
+    .structure-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .structure-table th {
+      color: var(--gold);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .bulk-result-actions {
+      margin-top: 14px;
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(214, 168, 79, 0.08);
+      border: 1px solid rgba(214, 168, 79, 0.18);
+    }
+
+    .bulk-result-actions span {
+      flex-basis: 100%;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .match-round-title {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .match-row,
+    .result-match-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+    }
+
+    .result-match-top {
+      grid-template-columns: 1fr auto 1fr;
+      margin-bottom: 10px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+    }
+
+    .match-vs {
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .match-status,
+    .result-state {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .result-player {
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .result-player.right {
+      text-align: right;
+    }
+
+    .winner-badge {
+      display: inline-flex;
+      margin-top: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+        .qualified-row {
+      background: rgba(214, 168, 79, 0.12);
+    }
+
+    .playoff-panel {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 168, 79, 0.22);
+  background: rgba(214, 168, 79, 0.07);
+}
+
+.playoff-panel h5 {
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.playoff-panel p {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.playoff-rounds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.playoff-round {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(8, 10, 16, 0.65);
+  border: 1px solid var(--line);
+}
+
+.playoff-round h5 {
+  margin-bottom: 10px;
+}
+
+.playoff-match {
+  display: grid;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.playoff-player {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.playoff-player span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.playoff-player.empty {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.playoff-vs {
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.playoff-bracket-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 14px;
+  padding-bottom: 10px;
+}
+
+.playoff-bracket {
+  display: flex;
+  gap: 34px;
+  align-items: stretch;
+  min-width: max-content;
+}
+
+.playoff-bracket-round {
+  min-width: 230px;
+  display: flex;
+  flex-direction: column;
+}
+
+.playoff-bracket-round-title {
+  margin-bottom: 12px;
+  color: var(--gold);
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.playoff-bracket-matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--match-gap, 16px);
+  padding-top: var(--round-offset, 0px);
+}
+
+.playoff-bracket-match {
+  position: relative;
+  padding: 10px;
+  border-radius: 13px;
+  background: rgba(8, 10, 16, 0.82);
+  border: 1px solid rgba(214, 168, 79, 0.18);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.playoff-bracket-round:not(:last-child) .playoff-bracket-match::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -34px;
+  width: 34px;
+  height: 1px;
+  background: rgba(214, 168, 79, 0.35);
+}
+
+.playoff-bracket-round:not(:first-child) .playoff-bracket-match::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -34px;
+  width: 34px;
+  height: 1px;
+  background: rgba(214, 168, 79, 0.25);
+}
+
+.playoff-bracket-player {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.playoff-bracket-player-score {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-right: 7px;
+  border-radius: 7px;
+  background: rgba(214, 168, 79, 0.14);
+  border: 1px solid rgba(214, 168, 79, 0.3);
+  color: var(--gold);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.playoff-bracket-player.winner .playoff-bracket-player-score {
+  background: rgba(34, 197, 94, 0.13);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: #86efac;
+}
+
+.playoff-bracket-player-name {
+  flex: 1;
+}
+
+.playoff-bracket-player + .playoff-bracket-player {
+  margin-top: 6px;
+}
+
+.playoff-bracket-player span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.playoff-bracket-player.empty {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.playoff-bracket-vs {
+  margin: 5px 0;
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.match-workflow-status {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.match-workflow-actions {
+  margin-top: 7px;
+  display: flex;
+  justify-content: center;
+}
+
+.match-workflow-actions button {
+  border: 1px solid rgba(214, 168, 79, 0.35);
+  background: rgba(214, 168, 79, 0.08);
+  color: var(--gold);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.match-workflow-actions button:hover {
+  background: rgba(214, 168, 79, 0.16);
+}
+
+.match-detail-panel {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 168, 79, 0.22);
+  background: rgba(8, 10, 16, 0.48);
+}
+
+.match-detail-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.match-detail-header h5 {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.match-detail-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.match-detail-close {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.match-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.match-detail-player {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.match-detail-player strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.match-detail-player span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-top: 4px;
+}
+
+.match-result-form {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.match-result-form .score-box {
+  display: grid;
+  gap: 5px;
+}
+
+.match-result-form .score-box label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.match-result-form .score-input {
+  width: 100%;
+  min-width: 72px;
+}
+
+.match-result-separator {
+  align-self: center;
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.match-report-summary {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.match-report-summary strong {
+  color: var(--text);
+}
+
+.match-support-badge {
+  margin-top: 7px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 190, 90, 0.11);
+  border: 1px solid rgba(255, 190, 90, 0.28);
+  color: #ffd28a;
+  font-size: 0.68rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.match-support-badge.resolved {
+  background: rgba(34, 197, 94, 0.11);
+  border-color: rgba(34, 197, 94, 0.25);
+  color: #86efac;
+}
+
+.support-overview {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 190, 90, 0.25);
+  background: rgba(255, 190, 90, 0.08);
+}
+
+.support-overview h5 {
+  margin: 0 0 8px;
+  color: #ffd28a;
+  font-size: 0.9rem;
+}
+
+.support-list {
+  display: grid;
+  gap: 8px;
+}
+
+.support-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(8, 10, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.support-item strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.support-item span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.match-support-panel {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 190, 90, 0.25);
+  background: rgba(255, 190, 90, 0.07);
+}
+
+.match-support-panel strong {
+  display: block;
+  color: #ffd28a;
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+}
+
+.match-support-panel p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.match-support-panel .support-reason {
+  color: var(--text);
+}
+
+.match-chat-panel {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 168, 79, 0.18);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.match-chat-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.match-chat-header strong {
+  color: var(--gold);
+  font-size: 0.86rem;
+}
+
+.match-chat-header span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.match-chat-messages {
+  display: grid;
+  gap: 8px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(8, 10, 16, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 10px;
+}
+
+.match-chat-empty {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+  padding: 12px;
+}
+
+.match-chat-message {
+  padding: 9px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.match-chat-message.own {
+  border-color: rgba(214, 168, 79, 0.22);
+  background: rgba(214, 168, 79, 0.075);
+}
+
+.match-chat-message.admin {
+  border-color: rgba(34, 197, 94, 0.2);
+}
+
+.match-chat-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.match-chat-meta strong {
+  color: var(--text);
+}
+
+.match-chat-message.admin .match-chat-meta strong {
+  color: #86efac;
+}
+
+.match-chat-body {
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.match-chat-composer {
+  display: grid;
+  gap: 8px;
+}
+
+.match-chat-composer textarea {
+  min-height: 74px;
+  font-size: 0.82rem;
+}
+
+.match-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.match-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.match-detail-actions button {
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.match-detail-primary {
+  border: none;
+  background: var(--gold);
+  color: #111;
+}
+
+.match-detail-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.match-detail-warning {
+  border: 1px solid rgba(255, 190, 90, 0.35);
+  background: rgba(255, 190, 90, 0.08);
+  color: #ffd28a;
+}
+
+.match-detail-danger {
+  border: 1px solid rgba(255, 95, 95, 0.38);
+  background: rgba(255, 95, 95, 0.08);
+  color: #ff9f9f;
+}
+
+.playoff-third-place {
+  margin-top: 16px;
+  width: 200px;
+  max-width: 200px;
+}
+
+.playoff-sides-grid {
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.playoff-side-block {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 168, 79, 0.18);
+  background: rgba(8, 10, 16, 0.35);
+  overflow-x: auto;
+}
+
+.playoff-side-title {
+  margin-bottom: 10px;
+  color: var(--gold);
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.playoff-finals-area {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 168, 79, 0.18);
+  background: rgba(214, 168, 79, 0.06);
+}
+
+.playoff-final-card {
+  width: 200px;
+  max-width: 200px;
+}
+
+.playoff-final-card .playoff-bracket-round-title {
+  margin-bottom: 10px;
+}
+
+.playoff-third-place {
+  margin-top: 16px;
+  max-width: 280px;
+}
+
+/* COLE O NOVO CSS AQUI */
+
+.playoff-bracket-round:not(:last-child) .playoff-bracket-match::after,
+.playoff-bracket-round:not(:first-child) .playoff-bracket-match::before {
+  content: none;
+}
+
+.bracket-connector {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  background: rgba(214, 168, 79, 0.34);
+}
+
+.bracket-connector-out {
+  display: block;
+  top: 50%;
+  right: -34px;
+  width: 34px;
+  height: 1px;
+}
+
+.bracket-connector-in {
+  display: block;
+  top: 50%;
+  left: -34px;
+  width: 34px;
+  height: 1px;
+  background: rgba(214, 168, 79, 0.24);
+}
+
+.bracket-connector-vertical {
+  display: block;
+  right: -34px;
+  width: 1px;
+  height: var(--connector-height, 90px);
+}
+
+.playoff-bracket-match.is-pair-top .bracket-connector-vertical {
+  top: 50%;
+}
+
+.playoff-bracket-match.is-pair-bottom .bracket-connector-vertical {
+  bottom: 50%;
+}
+
+.playoff-bracket-match.is-first-round .bracket-connector-in {
+  display: none;
+}
+
+.playoff-bracket-match.is-last-round .bracket-connector-out,
+.playoff-bracket-match.is-last-round .bracket-connector-vertical {
+  display: none;
+}
+
+    .score-box {
+      display: grid;
+      gap: 4px;
+    }
+
+    .score-box label {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .score-input {
+      width: 78px;
+      padding: 8px 10px;
+    }
+
+    .result-state.done {
+      color: #86efac;
+    }
+
+    /* AJUSTE FINAL DA BRACKET EM GRID */
+
+.playoff-bracket {
+  display: flex;
+  gap: 100px;
+  align-items: flex-start;
+  min-width: max-content;
+}
+
+.playoff-bracket-round {
+  min-width: 200px;
+  display: block;
+}
+
+.playoff-bracket-grid {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--base-match-count), var(--bracket-slot-height));
+}
+
+.playoff-bracket-match {
+  align-self: center;
+  min-height: 124px;
+}
+
+.bracket-connector-out {
+  right: -70px;
+  width: 70px;
+}
+
+.bracket-connector-in {
+  left: -30px;
+  width: 30px;
+}
+
+.bracket-connector-vertical {
+  right: -70px;
+  height: var(--connector-height, 112px);
+}
+
+.playoff-bracket-match.is-pair-top .bracket-connector-vertical {
+  top: 50%;
+}
+
+.playoff-bracket-match.is-pair-bottom .bracket-connector-vertical {
+  bottom: 50%;
+}
+
+.playoff-bracket-match.is-last-round .bracket-connector-in {
+  display: block;
+}
+
+.playoff-bracket-match.is-last-round .bracket-connector-out,
+.playoff-bracket-match.is-last-round .bracket-connector-vertical {
+  display: none;
+}
+
+    @media (max-width: 850px) {
+      body {
+        padding: 12px;
+      }
+
+      .topbar,
+      .manager-header,
+      .participant-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid,
+      .row,
+      .manager-grid,
+      .structure-grid,
+      .match-row,
+      .result-match-top {
+        grid-template-columns: 1fr;
+      }
+
+      .result-player.right {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <small>SaberWolf eSports</small>
+        <h1>Painel de criação de torneios</h1>
+      </div>
+
+      <div class="user-badge" id="userBadge">
+        Verificando permissão...
+      </div>
+    </header>
+
+    <section class="hero">
+      <h2>Criar novo torneio</h2>
+      <p>
+        Base funcional para organizadores autorizados criarem torneios dentro da plataforma SaberWolf.
+        Os dados são salvos localmente no navegador para prototipagem.
+      </p>
+    </section>
+
+    <section id="accessDenied" class="notice danger hidden">
+      Acesso negado. Esta área deve aparecer apenas para usuários autorizados pela SaberWolf.
+    </section>
+
+        <section id="creatorArea" class="grid hidden">
+      <form class="card" id="tournamentForm">
+        <h3>Dados do torneio</h3>
+
+        <div class="form-group">
+          <label for="title">Nome do torneio *</label>
+          <input id="title" type="text" placeholder="Ex: SaberWolf SF6 Open" required />
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="game">Jogo *</label>
+            <input id="game" type="text" placeholder="Ex: Street Fighter 6" required />
+          </div>
+
+          <div class="form-group">
+            <label for="platform">Plataforma *</label>
+            <select id="platform" required>
+              <option value="crossplay">Crossplay</option>
+              <option value="pc">PC</option>
+              <option value="playstation">PlayStation</option>
+              <option value="xbox">Xbox</option>
+              <option value="switch">Nintendo Switch</option>
+              <option value="mobile">Mobile</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="format">Formato do torneio *</label>
+          <select id="format" required>
+            <option value="double-elimination">Double Elimination</option>
+            <option value="groups-playoffs">Grupos + Playoffs</option>
+            <option value="league">Pontos Corridos / Liga</option>
+          </select>
+        </div>
+
+        <div id="formatInfo" class="format-box"></div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="maxPlayers">Limite de participantes *</label>
+            <input id="maxPlayers" type="number" min="2" max="256" value="32" required />
+          </div>
+
+          <div class="form-group">
+            <label for="matchFormat">Formato das partidas *</label>
+          <select id="matchFormat" required>
+            <option value="MD1">MD1 / FT1</option>
+            <option value="MD3" selected>MD3 / FT2</option>
+            <option value="MD5">MD5 / FT3</option>
+            <option value="MD7">MD7 / FT4</option>
+            <option value="Personalizado">Personalizado / Manual</option>
+           </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="startDate">Data de início *</label>
+            <input id="startDate" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="startTime">Horário de início *</label>
+            <input id="startTime" type="time" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="checkin">Check-in *</label>
+            <select id="checkin" required>
+              <option value="required">Obrigatório</option>
+              <option value="optional">Opcional</option>
+              <option value="disabled">Desativado</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status inicial *</label>
+            <select id="status" required>
+              <option value="draft">Rascunho</option>
+              <option value="registration-open">Inscrições abertas</option>
+              <option value="scheduled">Agendado</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dynamicSettings"></div>
+
+        <div class="form-group">
+          <label for="prize">Premiação</label>
+          <input id="prize" type="text" placeholder="Ex: R$ 500, troféu, medalhas, pontos no ranking..." />
+        </div>
+
+        <div class="form-group">
+          <label for="rules">Regras principais</label>
+          <textarea id="rules" placeholder="Ex: Proibido rage quit, obrigatório check-in, partidas MD3..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Criar torneio</button>
+          <button type="button" class="btn-secondary" id="clearForm">Limpar formulário</button>
+        </div>
+      </form>
+
+      <aside class="card">
+        <h3>Prévia do torneio criado</h3>
+
+        <div id="successMessage" class="notice success hidden">
+          Torneio criado e salvo localmente.
+        </div>
+
+        <div class="preview">
+          <pre id="previewOutput">Nenhum torneio criado ainda.</pre>
+        </div>
+
+        <h3 style="margin-top: 22px;">Torneios salvos</h3>
+        <div id="savedList" class="saved-list"></div>
+
+        <div class="saved-actions">
+          <button type="button" class="btn-secondary btn-small" id="selectAllSavedTournaments">
+            Selecionar todos
+          </button>
+
+          <button type="button" class="btn-secondary btn-small" id="unselectAllSavedTournaments">
+            Desmarcar todos
+          </button>
+
+          <button type="button" class="btn-danger btn-small" id="deleteSelectedTournaments">
+            Excluir selecionados
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="managerArea" class="card manager hidden">
+      <div class="manager-header">
+        <div>
+          <h3 id="managerTitle">Gerenciar torneio</h3>
+          <p id="managerMeta" class="manager-meta"></p>
+        </div>
+
+        <div class="manager-actions">
+          <button type="button" id="generateStructure">
+            Gerar estrutura do torneio
+          </button>
+
+          <button type="button" class="btn-secondary" id="closeManager">
+            Fechar gerenciamento
+          </button>
+        </div>
+      </div>
+
+      <div class="manager-grid">
+        <form id="participantForm" class="manager-panel">
+          <h3>Adicionar participante</h3>
+
+          <div class="form-group">
+            <label for="participantNickname">Nickname</label>
+            <input id="participantNickname" type="text" placeholder="Ex: WolfPlayer" required />
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label for="participantTeam">Time / Organização</label>
+              <input id="participantTeam" type="text" placeholder="Ex: SaberWolf" />
+            </div>
+
+            <div class="form-group">
+              <label for="participantCharacter">Personagem / Função</label>
+              <input id="participantCharacter" type="text" placeholder="Ex: Ryu, Ken, Juri..." />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label for="participantPlatform">Plataforma</label>
+              <select id="participantPlatform">
+                <option value="crossplay">Crossplay</option>
+                <option value="pc">PC</option>
+                <option value="playstation">PlayStation</option>
+                <option value="xbox">Xbox</option>
+                <option value="switch">Nintendo Switch</option>
+                <option value="mobile">Mobile</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="participantCheckin">Check-in</label>
+              <select id="participantCheckin">
+                <option value="pending">Pendente</option>
+                <option value="checked">Confirmado</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit">Adicionar participante</button>
+        </form>
+
+        <div class="manager-panel">
+          <h3>Participantes cadastrados</h3>
+          <p id="participantCounter" class="manager-meta">
+            Nenhum participante cadastrado.
+          </p>
+
+          <div id="participantList" class="participant-list"></div>
+        </div>
+      </div>
+
+      <div class="manager-panel structure-panel">
+        <h3>Estrutura gerada</h3>
+        <p class="manager-meta">
+          Aqui aparecerá a tabela, grupos ou primeira rodada do chaveamento conforme o formato escolhido.
+        </p>
+
+        <div id="structureOutput" class="structure-output">
+          <div class="structure-empty">
+            Nenhuma estrutura gerada ainda.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+        const currentUser = {
+      id: "user-sbw-admin-001",
+      name: "SaberWolf Admin",
+      role: "organizer",
+      playerId: null,
+
+      permissions: {
+        canCreateTournament: true,
+        canManageTournamentResults: true,
+        canResolveMatchDisputes: true,
+        canViewAllMatchChats: true
+      }
+    };
+
+        let activePlayoffMatchId = null;
+        let activeMatchChatId = null;
+
+    const formatDescriptions = {
+      "double-elimination": {
+        title: "Double Elimination",
+        description:
+          "Formato FGC com Winners Bracket, Losers Bracket, Grand Final e possível reset."
+      },
+      "groups-playoffs": {
+        title: "Grupos + Playoffs",
+        description:
+          "Formato guiado pela plataforma. O sistema libera apenas modelos matemáticos válidos."
+      },
+      "league": {
+        title: "Pontos Corridos / Liga",
+        description:
+          "Formato com tabela, rodadas e classificação geral. Não possui chave final."
+      }
+    };
+
+    const form = document.getElementById("tournamentForm");
+    const creatorArea = document.getElementById("creatorArea");
+    const accessDenied = document.getElementById("accessDenied");
+    const userBadge = document.getElementById("userBadge");
+    const formatSelect = document.getElementById("format");
+    const formatInfo = document.getElementById("formatInfo");
+    const dynamicSettings = document.getElementById("dynamicSettings");
+    const previewOutput = document.getElementById("previewOutput");
+    const successMessage = document.getElementById("successMessage");
+    const savedList = document.getElementById("savedList");
+    const maxPlayersInput = document.getElementById("maxPlayers");
+
+    const managerArea = document.getElementById("managerArea");
+    const managerTitle = document.getElementById("managerTitle");
+    const managerMeta = document.getElementById("managerMeta");
+    const closeManager = document.getElementById("closeManager");
+    const participantForm = document.getElementById("participantForm");
+    const participantList = document.getElementById("participantList");
+    const participantCounter = document.getElementById("participantCounter");
+    const generateStructureButton = document.getElementById("generateStructure");
+    const structureOutput = document.getElementById("structureOutput");
+
+    const selectAllSavedTournamentsButton = document.getElementById("selectAllSavedTournaments");
+    const unselectAllSavedTournamentsButton = document.getElementById("unselectAllSavedTournaments");
+    const deleteSelectedTournamentsButton = document.getElementById("deleteSelectedTournaments");
+
+    let selectedTournamentId = null;
+    let resultDrafts = {};
+
+    function initAccessControl() {
+      if (currentUser.permissions.canCreateTournament) {
+        creatorArea.classList.remove("hidden");
+        accessDenied.classList.add("hidden");
+        managerArea.classList.add("hidden");
+        userBadge.textContent = `${currentUser.name} | ${currentUser.role}`;
+      } else {
+        creatorArea.classList.add("hidden");
+        managerArea.classList.add("hidden");
+        accessDenied.classList.remove("hidden");
+        userBadge.textContent = "Usuário sem permissão";
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function generateSlug(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
+    }
+
+    function getSavedTournaments() {
+      const data = localStorage.getItem("sbw_tournaments");
+
+      if (!data) return [];
+
+      try {
+        return JSON.parse(data);
+      } catch (error) {
+        console.error("Erro ao ler torneios salvos:", error);
+        return [];
+      }
+    }
+
+    function saveAllTournaments(tournaments) {
+      localStorage.setItem("sbw_tournaments", JSON.stringify(tournaments));
+    }
+
+    function saveTournament(tournament) {
+      const tournaments = getSavedTournaments();
+      tournaments.push(tournament);
+      saveAllTournaments(tournaments);
+    }
+
+    function getTournamentById(id) {
+      return getSavedTournaments().find((tournament) => tournament.id === id);
+    }
+
+        function getSelectedTournament() {
+      if (!selectedTournamentId) {
+        return null;
+      }
+
+      return getTournamentById(selectedTournamentId);
+    }
+
+    function updateTournament(updatedTournament) {
+      const tournaments = getSavedTournaments();
+
+      const updatedList = tournaments.map((tournament) => {
+        return tournament.id === updatedTournament.id ? updatedTournament : tournament;
+      });
+
+      saveAllTournaments(updatedList);
+    }
+
+        function updateFormatInfo() {
+      const selectedFormat = formatSelect.value;
+      const info = formatDescriptions[selectedFormat];
+
+      formatInfo.innerHTML = `
+        <strong>${info.title}</strong>
+        <span>${info.description}</span>
+      `;
+
+      renderDynamicSettings(selectedFormat);
+    }
+
+    function getValidGroupPresets(totalQualified) {
+      const possibleGroupCounts = [2, 4, 8, 16, 32, 64];
+
+      return possibleGroupCounts
+        .filter((groupCount) => {
+          return groupCount <= totalQualified && totalQualified % groupCount === 0;
+        })
+        .map((groupCount) => {
+          return {
+            groupCount,
+            advancePerGroup: totalQualified / groupCount
+          };
+        });
+    }
+
+    function getGroupPresetLabel(preset) {
+      return `${preset.groupCount} grupos → classificam ${preset.advancePerGroup} por grupo = ${preset.groupCount * preset.advancePerGroup}`;
+    }
+
+    function updateGroupPresetOptions() {
+      const totalSelect = document.getElementById("playoffQualifiedTotal");
+      const presetSelect = document.getElementById("groupPreset");
+      const hint = document.getElementById("groupMathHint");
+
+      if (!totalSelect || !presetSelect || !hint) return;
+
+      const previousValue = presetSelect.value;
+      const totalQualified = Number(totalSelect.value);
+      const presets = getValidGroupPresets(totalQualified);
+
+      presetSelect.innerHTML = presets
+        .map((preset) => {
+          const value = `${preset.groupCount}|${preset.advancePerGroup}`;
+          return `<option value="${value}">${getGroupPresetLabel(preset)}</option>`;
+        })
+        .join("");
+
+      const stillExists = Array.from(presetSelect.options).some((option) => {
+        return option.value === previousValue;
+      });
+
+      if (stillExists) {
+        presetSelect.value = previousValue;
+      }
+
+      updateGroupMathHint();
+    }
+
+    function updateGroupMathHint() {
+      const totalSelect = document.getElementById("playoffQualifiedTotal");
+      const presetSelect = document.getElementById("groupPreset");
+      const hint = document.getElementById("groupMathHint");
+
+      if (!totalSelect || !presetSelect || !hint) return;
+
+      const totalQualified = Number(totalSelect.value);
+      const maxPlayers = Number(maxPlayersInput.value);
+      const [groupCount, advancePerGroup] = presetSelect.value.split("|").map(Number);
+
+      hint.classList.remove("warning");
+
+      if (maxPlayers < totalQualified) {
+        hint.classList.add("warning");
+        hint.innerHTML = `
+          Atenção: o limite atual é de <strong>${maxPlayers}</strong> participantes,
+          mas você escolheu <strong>${totalQualified}</strong> classificados para os playoffs.
+        `;
+        return;
+      }
+
+      if (maxPlayers < groupCount * 2) {
+        hint.classList.add("warning");
+        hint.innerHTML = `
+          Atenção: com <strong>${groupCount}</strong> grupos, o ideal é ter pelo menos
+          <strong>${groupCount * 2}</strong> participantes para evitar grupos com apenas 1 jogador.
+        `;
+        return;
+      }
+
+      hint.innerHTML = `
+        Modelo selecionado: <strong>${groupCount}</strong> grupos, classificando
+        <strong>${advancePerGroup}</strong> por grupo, totalizando
+        <strong>${totalQualified}</strong> classificados.
+      `;
+    }
+
+    function renderDynamicSettings(format) {
+      if (format === "double-elimination") {
+        dynamicSettings.innerHTML = `
+          <div class="row">
+            <div class="form-group">
+              <label for="grandFinalReset">Grand Final com reset?</label>
+              <select id="grandFinalReset">
+                <option value="true" selected>Sim</option>
+                <option value="false">Não</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="seedMode">Distribuição inicial</label>
+              <select id="seedMode">
+                <option value="manual">Manual</option>
+                <option value="random" selected>Aleatória</option>
+                <option value="ranking">Por ranking futuro</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }
+
+      if (format === "groups-playoffs") {
+        dynamicSettings.innerHTML = `
+          <div class="row">
+            <div class="form-group">
+              <label for="playoffQualifiedTotal">Total de classificados para playoffs</label>
+              <select id="playoffQualifiedTotal">
+                <option value="8" selected>8 classificados</option>
+                <option value="16">16 classificados</option>
+                <option value="32">32 classificados</option>
+                <option value="64">64 classificados</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="groupPreset">Modelo de grupos</label>
+              <select id="groupPreset"></select>
+            </div>
+          </div>
+
+          <div id="groupMathHint" class="math-hint"></div>
+
+          <div class="row">
+            <div class="form-group">
+              <label for="playoffFormat">Formato dos playoffs</label>
+              <select id="playoffFormat">
+                <option value="single-elimination" selected>Eliminação simples</option>
+                <option value="double-elimination">Double Elimination futuro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="thirdPlaceMatch">Disputa de terceiro lugar</label>
+              <select id="thirdPlaceMatch">
+                <option value="true" selected>Sim, obrigatório</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+        updateGroupPresetOptions();
+      }
+
+      if (format === "league") {
+        dynamicSettings.innerHTML = `
+          <div class="row">
+            <div class="form-group">
+              <label for="pointsWin">Pontos por vitória</label>
+              <input id="pointsWin" type="number" min="1" value="3" />
+            </div>
+
+            <div class="form-group">
+              <label for="pointsLoss">Pontos por derrota</label>
+              <input id="pointsLoss" type="number" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tieBreakers">Critérios de desempate</label>
+            <input id="tieBreakers" type="text" value="Pontos, saldo de sets, vitórias, sets vencidos" />
+          </div>
+        `;
+      }
+    }
+
+    function getDynamicSettings(format) {
+      if (format === "double-elimination") {
+        return {
+          grandFinalReset: document.getElementById("grandFinalReset").value === "true",
+          seedMode: document.getElementById("seedMode").value
+        };
+      }
+
+      if (format === "groups-playoffs") {
+        const playoffQualifiedTotal = Number(document.getElementById("playoffQualifiedTotal").value);
+        const [groupCount, advancePerGroup] = document.getElementById("groupPreset").value.split("|").map(Number);
+
+        return {
+          playoffQualifiedTotal,
+          groupCount,
+          advancePerGroup,
+          playoffFormat: document.getElementById("playoffFormat").value,
+          thirdPlaceMatch: document.getElementById("thirdPlaceMatch").value === "true"
+        };
+      }
+
+      if (format === "league") {
+        return {
+          pointsWin: Number(document.getElementById("pointsWin").value),
+          pointsLoss: Number(document.getElementById("pointsLoss").value),
+          tieBreakers: document.getElementById("tieBreakers").value,
+          hasFinalBracket: false
+        };
+      }
+
+      return {};
+    }
+
+    function validateTournamentForm() {
+      const requiredFields = [
+        ["title", "Nome do torneio"],
+        ["game", "Jogo"],
+        ["platform", "Plataforma"],
+        ["format", "Formato do torneio"],
+        ["maxPlayers", "Limite de participantes"],
+        ["matchFormat", "Formato das partidas"],
+        ["startDate", "Data de início"],
+        ["startTime", "Horário de início"],
+        ["checkin", "Check-in"],
+        ["status", "Status inicial"]
+      ];
+
+      for (const [id, label] of requiredFields) {
+        const element = document.getElementById(id);
+
+        if (!element || String(element.value).trim() === "") {
+          alert(`Preencha o campo obrigatório: ${label}.`);
+          if (element) element.focus();
+          return false;
+        }
+      }
+
+      const maxPlayers = Number(document.getElementById("maxPlayers").value);
+
+        if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 256) {
+          alert("O limite de participantes precisa estar entre 2 e 256.");
+          document.getElementById("maxPlayers").focus();
+          return false;
+      }
+
+      return true;
+    }
+
+    function createTournamentObject() {
+      const title = document.getElementById("title").value.trim();
+      const game = document.getElementById("game").value.trim();
+      const format = document.getElementById("format").value;
+
+      return {
+        id: `sbw-${Date.now()}`,
+        slug: generateSlug(title),
+        title,
+        game,
+        platform: document.getElementById("platform").value,
+        format,
+        formatLabel: formatDescriptions[format].title,
+        status: document.getElementById("status").value,
+
+        organizer: {
+          id: currentUser.id,
+          name: currentUser.name,
+          role: currentUser.role,
+          authorized: currentUser.permissions.canCreateTournament
+        },
+
+        schedule: {
+          startDate: document.getElementById("startDate").value,
+          startTime: document.getElementById("startTime").value,
+          checkin: document.getElementById("checkin").value
+        },
+
+        settings: {
+          maxPlayers: Number(document.getElementById("maxPlayers").value),
+          matchFormat: document.getElementById("matchFormat").value,
+          ...getDynamicSettings(format)
+        },
+
+        prize: document.getElementById("prize").value.trim(),
+        rules: document.getElementById("rules").value.trim(),
+
+        participants: [],
+        matches: [],
+        standings: [],
+        structure: null,
+
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function renderSavedTournaments() {
+      const tournaments = getSavedTournaments();
+
+      if (tournaments.length === 0) {
+        savedList.innerHTML = `
+          <div class="saved-item">
+            <span>Nenhum torneio salvo ainda.</span>
+          </div>
+        `;
+        return;
+      }
+
+      savedList.innerHTML = tournaments
+        .slice()
+        .reverse()
+        .map((tournament) => {
+          const participantsCount = tournament.participants ? tournament.participants.length : 0;
+          const maxPlayers = tournament.settings ? tournament.settings.maxPlayers : 0;
+          const hasStructure = tournament.structure ? " | Estrutura gerada" : "";
+
+          return `
+            <div class="saved-item">
+              <label class="saved-select-line">
+                <input type="checkbox" data-select-tournament="${tournament.id}" />
+                <span>Selecionar para excluir</span>
+              </label>
+
+              <div class="saved-item-top">
+                <div>
+                  <strong>${escapeHTML(tournament.title)}</strong>
+                  <span>
+                    ${escapeHTML(tournament.game)} |
+                    ${escapeHTML(tournament.formatLabel)} |
+                    ${escapeHTML(tournament.status)} |
+                    ${participantsCount}/${maxPlayers} participantes
+                    ${hasStructure}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-secondary btn-small"
+                  data-action="manage-tournament"
+                  data-id="${tournament.id}"
+                >
+                  Gerenciar
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function setSavedTournamentsSelection(selected) {
+      savedList.querySelectorAll("[data-select-tournament]").forEach((checkbox) => {
+        checkbox.checked = selected;
+      });
+    }
+
+    function deleteSelectedTournaments() {
+      const selectedIds = Array.from(savedList.querySelectorAll("[data-select-tournament]:checked"))
+        .map((checkbox) => checkbox.dataset.selectTournament);
+
+      if (selectedIds.length === 0) {
+        alert("Selecione pelo menos um torneio para excluir.");
+        return;
+      }
+
+      const confirmDelete = confirm(`Excluir ${selectedIds.length} torneio(s) selecionado(s)?`);
+      if (!confirmDelete) return;
+
+      const tournaments = getSavedTournaments();
+      const filteredTournaments = tournaments.filter((tournament) => !selectedIds.includes(tournament.id));
+
+      selectedIds.forEach(clearDraftsForTournament);
+
+      if (selectedTournamentId && selectedIds.includes(selectedTournamentId)) {
+        selectedTournamentId = null;
+        managerArea.classList.add("hidden");
+      }
+
+      saveAllTournaments(filteredTournaments);
+      renderSavedTournaments();
+
+      previewOutput.textContent = `${selectedIds.length} torneio(s) selecionado(s) foram excluídos.`;
+      successMessage.classList.add("hidden");
+    }
+
+    function playerToMatchPlayer(participant) {
+      if (!participant) return null;
+
+      return {
+        id: participant.id,
+        nickname: participant.nickname,
+        team: participant.team || "",
+        character: participant.character || "",
+        platform: participant.platform || ""
+      };
+    }
+
+    function getPlayerName(player) {
+      if (!player) return "BYE / Descanso";
+      return escapeHTML(player.nickname);
+    }
+
+    function getRawPlayerName(player) {
+      if (!player) return "BYE / Descanso";
+      return player.nickname;
+    }
+
+    function getEligibleParticipants(tournament) {
+      const participants = tournament.participants || [];
+      const checkinMode = tournament.schedule ? tournament.schedule.checkin : "required";
+
+      if (checkinMode === "required") {
+        return participants.filter((participant) => participant.checkin);
+      }
+
+      return participants;
+    }
+
+    function shuffleArray(items) {
+      const shuffled = [...items];
+
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      return shuffled;
+    }
+
+    function getNextPowerOfTwo(value) {
+      let power = 1;
+
+      while (power < value) {
+        power *= 2;
+      }
+
+      return power;
+    }
+
+    function createStandingRow(player) {
+      return {
+        participantId: player.id,
+        nickname: player.nickname,
+        team: player.team || "",
+        played: 0,
+        wins: 0,
+        losses: 0,
+        setsWon: 0,
+        setsLost: 0,
+        setBalance: 0,
+        points: 0,
+        winRate: 0
+      };
+    }
+
+    function buildRoundRobinRounds(players, prefix) {
+      const pool = players.map(playerToMatchPlayer);
+
+      if (pool.length % 2 !== 0) {
+        pool.push(null);
+      }
+
+      const totalSlots = pool.length;
+      const totalRounds = totalSlots - 1;
+      let rotation = [...pool];
+      const rounds = [];
+
+      for (let roundIndex = 0; roundIndex < totalRounds; roundIndex += 1) {
+        const matches = [];
+
+        for (let matchIndex = 0; matchIndex < totalSlots / 2; matchIndex += 1) {
+          const playerA = rotation[matchIndex];
+          const playerB = rotation[totalSlots - 1 - matchIndex];
+
+          matches.push({
+            id: `${prefix}-r${roundIndex + 1}-m${matchIndex + 1}`,
+            round: roundIndex + 1,
+            order: matchIndex + 1,
+            playerA,
+            playerB,
+            status: playerA && playerB ? "pending" : "bye",
+            scoreA: null,
+            scoreB: null,
+            winnerId: null
+          });
+        }
+
+        rounds.push({
+          id: `${prefix}-round-${roundIndex + 1}`,
+          name: `Rodada ${roundIndex + 1}`,
+          matches
+        });
+
+        const fixed = rotation[0];
+        const rest = rotation.slice(1);
+        const last = rest.pop();
+
+        rotation = [fixed, last, ...rest];
+      }
+
+      return rounds;
+    }
+
+        function generateLeagueStructure(tournament, participants) {
+      const players = participants.map(playerToMatchPlayer);
+
+      return {
+        type: "league",
+        label: "Pontos Corridos / Liga",
+        generatedAt: new Date().toISOString(),
+        playersUsed: players.length,
+        rules: {
+          pointsWin: tournament.settings.pointsWin || 3,
+          pointsLoss: tournament.settings.pointsLoss || 0,
+          tieBreakers: tournament.settings.tieBreakers || "Pontos, saldo de sets, vitórias, sets vencidos",
+          hasFinalBracket: false
+        },
+        standings: players.map(createStandingRow),
+        rounds: buildRoundRobinRounds(participants, `${tournament.slug || tournament.id}-league`)
+      };
+    }
+
+    function validateGroupsMath(tournament, participants) {
+      const totalQualified = tournament.settings.playoffQualifiedTotal || 8;
+      const groupCount = tournament.settings.groupCount || 2;
+      const advancePerGroup = tournament.settings.advancePerGroup || 1;
+
+      if (participants.length < totalQualified) {
+        return {
+          valid: false,
+          message: `Este modelo precisa de pelo menos ${totalQualified} participantes válidos, pois ${totalQualified} avançam aos playoffs. Participantes válidos agora: ${participants.length}.`
+        };
+      }
+
+      if (groupCount * advancePerGroup !== totalQualified) {
+        return {
+          valid: false,
+          message: "A matemática de grupos não fecha. Escolha um modelo válido."
+        };
+      }
+
+      if (participants.length < groupCount * 2) {
+        return {
+          valid: false,
+          message: `Este modelo usa ${groupCount} grupos. Para evitar grupos com apenas 1 jogador, use pelo menos ${groupCount * 2} participantes válidos ou escolha menos grupos.`
+        };
+      }
+
+      return { valid: true };
+    }
+
+    function generateGroupsStructure(tournament, participants) {
+      const validation = validateGroupsMath(tournament, participants);
+
+      if (!validation.valid) {
+        alert(validation.message);
+        return null;
+      }
+
+      const groupCount = tournament.settings.groupCount;
+      const advancePerGroup = tournament.settings.advancePerGroup;
+      const totalQualified = tournament.settings.playoffQualifiedTotal;
+      const shuffledParticipants = shuffleArray(participants);
+
+      const groups = Array.from({ length: groupCount }, (_, index) => ({
+        id: `group-${index + 1}`,
+        name: `Grupo ${String.fromCharCode(65 + index)}`,
+        players: [],
+        standings: [],
+        rounds: []
+      }));
+
+      shuffledParticipants.forEach((participant, index) => {
+        groups[index % groupCount].players.push(playerToMatchPlayer(participant));
+      });
+
+      groups.forEach((group) => {
+        group.standings = group.players.map(createStandingRow);
+        group.rounds = buildRoundRobinRounds(group.players, `${tournament.slug || tournament.id}-${group.id}`);
+      });
+
+      return {
+        type: "groups-playoffs",
+        label: "Grupos + Playoffs",
+        generatedAt: new Date().toISOString(),
+        playersUsed: participants.length,
+        settings: {
+          playoffQualifiedTotal: totalQualified,
+          groupCount,
+          advancePerGroup,
+          playoffFormat: tournament.settings.playoffFormat || "single-elimination",
+          thirdPlaceMatch: true
+        },
+        groups,
+        playoffs: {
+          status: "waiting-group-results",
+          totalQualified,
+          format: tournament.settings.playoffFormat || "single-elimination",
+          thirdPlaceMatch: true,
+          bracket: [],
+          thirdPlace: null,
+          message: "Playoffs serão gerados depois dos resultados da fase de grupos."
+        }
+      };
+    }
+
+    function generateDoubleEliminationStructure(tournament, participants) {
+      const orderedParticipants = tournament.settings.seedMode === "random"
+        ? shuffleArray(participants)
+        : [...participants];
+
+      const targetSlots = getNextPowerOfTwo(orderedParticipants.length);
+      const slots = orderedParticipants.map(playerToMatchPlayer);
+
+      while (slots.length < targetSlots) {
+        slots.push(null);
+      }
+
+      const matches = [];
+
+      for (let index = 0; index < targetSlots / 2; index += 1) {
+        const playerA = slots[index];
+        const playerB = slots[targetSlots - 1 - index];
+
+        matches.push({
+          id: `${tournament.slug || tournament.id}-wb-r1-m${index + 1}`,
+          bracket: "winners",
+          round: 1,
+          order: index + 1,
+          playerA,
+          playerB,
+          status: playerA && playerB ? "pending" : "bye",
+          scoreA: null,
+          scoreB: null,
+          winnerId: playerA && !playerB ? playerA.id : !playerA && playerB ? playerB.id : null
+        });
+      }
+
+      return {
+        type: "double-elimination",
+        label: "Double Elimination",
+        generatedAt: new Date().toISOString(),
+        playersUsed: participants.length,
+        settings: {
+          targetSlots,
+          seedMode: tournament.settings.seedMode || "manual",
+          grandFinalReset: Boolean(tournament.settings.grandFinalReset)
+        },
+        winnersBracket: [
+          {
+            id: "winners-round-1",
+            name: "Winners Bracket - Rodada 1",
+            matches
+          }
+        ],
+        losersBracket: [],
+        grandFinal: {
+          status: "waiting-results",
+          resetIfNeeded: Boolean(tournament.settings.grandFinalReset)
+        }
+      };
+    }
+
+    function flattenStructureMatches(structure) {
+      if (!structure) return [];
+
+      if (structure.type === "league") {
+        return structure.rounds.flatMap((round) => round.matches);
+      }
+
+      if (structure.type === "groups-playoffs") {
+        return structure.groups.flatMap((group) => {
+          return group.rounds.flatMap((round) => {
+            return round.matches.map((match) => ({
+              ...match,
+              groupId: group.id,
+              groupName: group.name
+            }));
+          });
+        });
+      }
+
+      if (structure.type === "double-elimination") {
+        return structure.winnersBracket.flatMap((round) => round.matches);
+      }
+
+      return [];
+    }
+
+    function makeDraftKey(matchId) {
+      return `${selectedTournamentId || "sem-torneio"}:${matchId}`;
+    }
+
+    function getResultDraft(matchId) {
+      return resultDrafts[makeDraftKey(matchId)] || {};
+    }
+
+    function saveResultDraft(matchId, draft) {
+      const key = makeDraftKey(matchId);
+      const isEmpty =
+        !draft.selected &&
+        String(draft.scoreA || "").trim() === "" &&
+        String(draft.scoreB || "").trim() === "";
+
+      if (isEmpty) {
+        delete resultDrafts[key];
+        return;
+      }
+
+      resultDrafts[key] = draft;
+    }
+
+    function clearResultDraft(matchId) {
+      delete resultDrafts[makeDraftKey(matchId)];
+    }
+
+    function clearDraftsForTournament(tournamentId) {
+      const prefix = `${tournamentId}:`;
+
+      Object.keys(resultDrafts).forEach((key) => {
+        if (key.startsWith(prefix)) {
+          delete resultDrafts[key];
+        }
+      });
+    }
+
+    function updateDraftFromCard(matchCard) {
+      if (!matchCard) return;
+
+      const matchId = matchCard.dataset.matchCard;
+      const checkbox = matchCard.querySelector("[data-select-result]");
+      const scoreAInput = matchCard.querySelector("[data-score-a]");
+      const scoreBInput = matchCard.querySelector("[data-score-b]");
+
+      if (!matchId || !scoreAInput || !scoreBInput) return;
+
+      saveResultDraft(matchId, {
+        selected: checkbox ? checkbox.checked : false,
+        scoreA: scoreAInput.value,
+        scoreB: scoreBInput.value
+      });
+    }
+
+    function getInputValueForMatch(match, field) {
+      const draft = getResultDraft(match.id);
+
+      if (Object.prototype.hasOwnProperty.call(draft, field)) {
+        return draft[field];
+      }
+
+      if (match[field] !== null && match[field] !== undefined) {
+        return match[field];
+      }
+
+      return "";
+    }
+
+    function isMatchDraftSelected(matchId) {
+      return getResultDraft(matchId).selected === true;
+    }
+
+    function generateTournamentStructure() {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!tournament) {
+        alert("Nenhum torneio selecionado.");
+        return;
+      }
+
+      const participants = getEligibleParticipants(tournament);
+
+      if (participants.length < 2) {
+        alert("É necessário ter pelo menos 2 participantes válidos. Se o check-in for obrigatório, confirme o check-in dos jogadores primeiro.");
+        return;
+      }
+
+      if (tournament.structure) {
+        const confirmReplace = confirm("Este torneio já tem uma estrutura gerada. Gerar novamente vai substituir a estrutura atual. Continuar?");
+        if (!confirmReplace) return;
+      }
+
+      let structure = null;
+
+      if (tournament.format === "league") {
+        structure = generateLeagueStructure(tournament, participants);
+      }
+
+      if (tournament.format === "groups-playoffs") {
+        structure = generateGroupsStructure(tournament, participants);
+        if (!structure) return;
+      }
+
+      if (tournament.format === "double-elimination") {
+        structure = generateDoubleEliminationStructure(tournament, participants);
+      }
+
+      if (!structure) {
+        alert("Formato de torneio não reconhecido.");
+        return;
+      }
+
+      clearDraftsForTournament(selectedTournamentId);
+
+      tournament.structure = structure;
+      tournament.matches = flattenStructureMatches(structure);
+
+      if (structure.type === "league") {
+        tournament.standings = structure.standings;
+      }
+
+      if (structure.type === "groups-playoffs") {
+        tournament.standings = structure.groups.map((group) => ({
+          groupId: group.id,
+          groupName: group.name,
+          standings: group.standings
+        }));
+      }
+
+      tournament.status = tournament.status === "draft" ? "structure-generated" : tournament.status;
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      renderTournamentManager();
+      renderSavedTournaments();
+      renderStructurePreview(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+    }
+
+    function findEditableMatch(tournament, matchId) {
+      if (!tournament.structure) return null;
+
+      if (tournament.structure.type === "league") {
+        for (const round of tournament.structure.rounds) {
+          const match = round.matches.find((item) => item.id === matchId);
+          if (match) return match;
+        }
+      }
+
+      if (tournament.structure.type === "groups-playoffs") {
+        for (const group of tournament.structure.groups) {
+          for (const round of group.rounds) {
+            const match = round.matches.find((item) => item.id === matchId);
+            if (match) return match;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function resetStandingRows(standings) {
+      return standings.map((row) => ({
+        participantId: row.participantId,
+        nickname: row.nickname,
+        team: row.team || "",
+        played: 0,
+        wins: 0,
+        losses: 0,
+        setsWon: 0,
+        setsLost: 0,
+        setBalance: 0,
+        points: 0,
+        winRate: 0
+      }));
+    }
+
+    function calculateStandingsFromRounds(standings, rounds, pointsWin, pointsLoss) {
+      const rows = resetStandingRows(standings);
+      const standingsMap = {};
+
+      rows.forEach((row) => {
+        standingsMap[row.participantId] = row;
+      });
+
+      rounds.forEach((round) => {
+        round.matches.forEach((match) => {
+          if (match.status !== "completed") return;
+          if (!match.playerA || !match.playerB) return;
+
+          const rowA = standingsMap[match.playerA.id];
+          const rowB = standingsMap[match.playerB.id];
+
+          if (!rowA || !rowB) return;
+
+          const scoreA = Number(match.scoreA);
+          const scoreB = Number(match.scoreB);
+
+          rowA.played += 1;
+          rowB.played += 1;
+
+          rowA.setsWon += scoreA;
+          rowA.setsLost += scoreB;
+          rowB.setsWon += scoreB;
+          rowB.setsLost += scoreA;
+
+          rowA.setBalance = rowA.setsWon - rowA.setsLost;
+          rowB.setBalance = rowB.setsWon - rowB.setsLost;
+
+          if (scoreA > scoreB) {
+            rowA.wins += 1;
+            rowB.losses += 1;
+            rowA.points += pointsWin;
+            rowB.points += pointsLoss;
+          } else {
+            rowB.wins += 1;
+            rowA.losses += 1;
+            rowB.points += pointsWin;
+            rowA.points += pointsLoss;
+          }
+
+          rowA.winRate = rowA.played > 0 ? Math.round((rowA.wins / rowA.played) * 100) : 0;
+          rowB.winRate = rowB.played > 0 ? Math.round((rowB.wins / rowB.played) * 100) : 0;
+        });
+      });
+
+      return rows.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.setBalance !== a.setBalance) return b.setBalance - a.setBalance;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        if (b.setsWon !== a.setsWon) return b.setsWon - a.setsWon;
+        return a.nickname.localeCompare(b.nickname);
+      });
+    }
+
+    function updateStandingsByFormat(tournament) {
+      const structure = tournament.structure;
+      if (!structure) return;
+
+      if (structure.type === "league") {
+        const pointsWin = structure.rules.pointsWin || 3;
+        const pointsLoss = structure.rules.pointsLoss || 0;
+
+        structure.standings = calculateStandingsFromRounds(
+          structure.standings,
+          structure.rounds,
+          pointsWin,
+          pointsLoss
+        );
+
+        tournament.standings = structure.standings;
+      }
+
+      if (structure.type === "groups-playoffs") {
+        structure.groups.forEach((group) => {
+          group.standings = calculateStandingsFromRounds(
+            group.standings,
+            group.rounds,
+            3,
+            0
+          );
+        });
+
+        tournament.standings = structure.groups.map((group) => ({
+          groupId: group.id,
+          groupName: group.name,
+          standings: group.standings
+        }));
+      }
+
+      tournament.matches = flattenStructureMatches(structure);
+    }
+
+        function getRequiredWinsForMatchFormat(matchFormat) {
+      const formats = {
+        MD1: 1,
+        MD3: 2,
+        MD5: 3,
+        MD7: 4
+      };
+
+      return formats[matchFormat] || null;
+    }
+
+    function validateScoreByMatchFormat(scoreA, scoreB, tournament) {
+      const matchFormat = tournament.settings ? tournament.settings.matchFormat : "Personalizado";
+      const requiredWins = getRequiredWinsForMatchFormat(matchFormat);
+
+      if (!requiredWins) {
+        return {
+          valid: true
+        };
+      }
+
+      const winnerScore = Math.max(scoreA, scoreB);
+      const loserScore = Math.min(scoreA, scoreB);
+
+      if (winnerScore !== requiredWins) {
+        return {
+          valid: false,
+          message: `Formato ${matchFormat}: o vencedor precisa fechar com ${requiredWins} vitória(s).`
+        };
+      }
+
+      if (loserScore >= requiredWins) {
+        return {
+          valid: false,
+          message: `Formato ${matchFormat}: o perdedor não pode ter ${requiredWins} ou mais vitória(s).`
+        };
+      }
+
+      return {
+        valid: true
+      };
+    }
+
+        function parseScoreInputs(scoreAInput, scoreBInput, match, tournament) {
+      const rawA = String(scoreAInput.value).trim();
+      const rawB = String(scoreBInput.value).trim();
+
+      if (rawA === "" || rawB === "") {
+        return {
+          valid: false,
+          message: `Preencha os dois placares da partida ${getRawPlayerName(match.playerA)} vs ${getRawPlayerName(match.playerB)}.`
+        };
+      }
+
+      const scoreA = Number(rawA);
+      const scoreB = Number(rawB);
+
+      if (!Number.isInteger(scoreA) || !Number.isInteger(scoreB) || scoreA < 0 || scoreB < 0) {
+        return {
+          valid: false,
+          message: "Digite placares válidos. Use números inteiros iguais ou maiores que zero."
+        };
+      }
+
+      if (scoreA === scoreB) {
+        return {
+          valid: false,
+          message: "Empate ainda não é permitido. Informe um vencedor."
+        };
+      }
+
+      const formatValidation = validateScoreByMatchFormat(scoreA, scoreB, tournament);
+
+      if (!formatValidation.valid) {
+        return formatValidation;
+      }
+
+      return {
+        valid: true,
+        scoreA,
+        scoreB
+      };
+    }
+
+    function applyMatchResult(match, scoreA, scoreB) {
+      match.scoreA = scoreA;
+      match.scoreB = scoreB;
+      match.winnerId = scoreA > scoreB ? match.playerA.id : match.playerB.id;
+      match.status = "completed";
+      match.updatedAt = new Date().toISOString();
+    }
+
+    function clearMatchObject(match) {
+      match.scoreA = null;
+      match.scoreB = null;
+      match.winnerId = null;
+      match.status = match.playerA && match.playerB ? "pending" : "bye";
+      match.updatedAt = new Date().toISOString();
+    }
+
+    function finishResultsUpdate(tournament) {
+      updateStandingsByFormat(tournament);
+
+      tournament.updatedAt = new Date().toISOString();
+
+      const currentMatches = flattenStructureMatches(tournament.structure);
+      const hasCompletedMatch = currentMatches.some((match) => match.status === "completed");
+
+      tournament.matches = currentMatches;
+      tournament.status = hasCompletedMatch ? "in-progress" : "structure-generated";
+
+      updateTournament(tournament);
+      renderTournamentManager();
+      renderSavedTournaments();
+      renderStructurePreview(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+    }
+
+    function ensureEditableResultsMode(tournament) {
+      if (!tournament || !tournament.structure) return false;
+      return tournament.structure.type === "league" || tournament.structure.type === "groups-playoffs";
+    }
+
+    function saveSingleResult(matchId, matchCard) {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!ensureEditableResultsMode(tournament)) {
+        alert("Nesta etapa, o lançamento de resultados está ativo para Liga e fase de grupos.");
+        return;
+      }
+
+      const match = findEditableMatch(tournament, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!match.playerA || !match.playerB) {
+        alert("Esta partida é BYE/descanso e não precisa de resultado.");
+        return;
+      }
+
+      updateDraftFromCard(matchCard);
+
+      const scoreAInput = matchCard.querySelector("[data-score-a]");
+      const scoreBInput = matchCard.querySelector("[data-score-b]");
+      const parsed = parseScoreInputs(scoreAInput, scoreBInput, match, tournament);
+
+      if (!parsed.valid) {
+        alert(parsed.message);
+        return;
+      }
+
+      applyMatchResult(match, parsed.scoreA, parsed.scoreB);
+      clearResultDraft(matchId);
+
+      finishResultsUpdate(tournament);
+    }
+
+    function saveSelectedResults() {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!ensureEditableResultsMode(tournament)) {
+        alert("O salvamento em lote está ativo para Liga e fase de grupos.");
+        return;
+      }
+
+      const selectedCards = Array.from(structureOutput.querySelectorAll("[data-match-card]"))
+        .filter((card) => card.querySelector("[data-select-result]")?.checked);
+
+      if (selectedCards.length === 0) {
+        alert("Marque pelo menos uma partida para salvar.");
+        return;
+      }
+
+      const updates = [];
+
+      for (const card of selectedCards) {
+        updateDraftFromCard(card);
+
+        const matchId = card.dataset.matchCard;
+        const match = findEditableMatch(tournament, matchId);
+
+        if (!match || !match.playerA || !match.playerB) {
+          alert("Uma das partidas selecionadas não pode receber resultado.");
+          return;
+        }
+
+        const parsed = parseScoreInputs(
+          card.querySelector("[data-score-a]"),
+          card.querySelector("[data-score-b]"),
+          match,
+          tournament
+        );
+
+        if (!parsed.valid) {
+          alert(parsed.message);
+          return;
+        }
+
+        updates.push({
+          matchId,
+          match,
+          scoreA: parsed.scoreA,
+          scoreB: parsed.scoreB
+        });
+      }
+
+      updates.forEach((update) => {
+        applyMatchResult(update.match, update.scoreA, update.scoreB);
+        clearResultDraft(update.matchId);
+      });
+
+      finishResultsUpdate(tournament);
+
+      alert(`${updates.length} resultado(s) selecionado(s) salvo(s) com sucesso.`);
+    }
+
+    function clearSingleResult(matchId) {
+      const tournament = getTournamentById(selectedTournamentId);
+      if (!ensureEditableResultsMode(tournament)) return;
+
+      const match = findEditableMatch(tournament, matchId);
+      if (!match) return;
+
+      const confirmClear = confirm("Limpar o resultado desta partida?");
+      if (!confirmClear) return;
+
+      clearMatchObject(match);
+      clearResultDraft(matchId);
+
+      finishResultsUpdate(tournament);
+    }
+
+    function clearSelectedResults() {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!ensureEditableResultsMode(tournament)) {
+        alert("A limpeza em lote está ativa para Liga e fase de grupos.");
+        return;
+      }
+
+      const selectedCards = Array.from(structureOutput.querySelectorAll("[data-match-card]"))
+        .filter((card) => card.querySelector("[data-select-result]")?.checked);
+
+      if (selectedCards.length === 0) {
+        alert("Marque pelo menos uma partida para limpar.");
+        return;
+      }
+
+      const confirmClear = confirm(`Limpar os resultados das ${selectedCards.length} partida(s) selecionada(s)?`);
+      if (!confirmClear) return;
+
+      let clearedCount = 0;
+
+      selectedCards.forEach((card) => {
+        const matchId = card.dataset.matchCard;
+        const match = findEditableMatch(tournament, matchId);
+
+        if (!match) return;
+
+        clearMatchObject(match);
+        clearResultDraft(matchId);
+        clearedCount += 1;
+      });
+
+      finishResultsUpdate(tournament);
+
+      alert(`${clearedCount} partida(s) selecionada(s) foram limpas.`);
+    }
+
+    function clearAllResults() {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!ensureEditableResultsMode(tournament)) {
+        alert("A limpeza total está ativa para Liga e fase de grupos.");
+        return;
+      }
+
+      const confirmClear = confirm("Limpar TODOS os resultados deste torneio e resetar a tabela de pontos?");
+      if (!confirmClear) return;
+
+      let clearedCount = 0;
+
+      if (tournament.structure.type === "league") {
+        tournament.structure.rounds.forEach((round) => {
+          round.matches.forEach((match) => {
+            if (!match.playerA || !match.playerB) return;
+            clearMatchObject(match);
+            clearResultDraft(match.id);
+            clearedCount += 1;
+          });
+        });
+      }
+
+      if (tournament.structure.type === "groups-playoffs") {
+        tournament.structure.groups.forEach((group) => {
+          group.rounds.forEach((round) => {
+            round.matches.forEach((match) => {
+              if (!match.playerA || !match.playerB) return;
+              clearMatchObject(match);
+              clearResultDraft(match.id);
+              clearedCount += 1;
+            });
+          });
+        });
+      }
+
+      clearDraftsForTournament(selectedTournamentId);
+      finishResultsUpdate(tournament);
+
+      alert(`Todos os resultados foram limpos. ${clearedCount} partida(s) resetada(s).`);
+    }
+
+    function setAllSelection(selected) {
+      const cards = Array.from(structureOutput.querySelectorAll("[data-match-card]"));
+
+      cards.forEach((card) => {
+        const checkbox = card.querySelector("[data-select-result]");
+        if (!checkbox) return;
+
+        checkbox.checked = selected;
+        updateDraftFromCard(card);
+      });
+    }
+
+    function renderMatchRows(matches) {
+      return matches
+        .map((match) => `
+          <div class="match-row">
+            <span>${getPlayerName(match.playerA)}</span>
+            <span class="match-vs">vs</span>
+            <span>${getPlayerName(match.playerB)}</span>
+            <span class="match-status">${match.status === "bye" ? "Descanso/Bye" : "Pendente"}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function renderEditableMatchRows(matches) {
+      return matches
+        .map((match) => {
+          const isBye = !match.playerA || !match.playerB;
+          const isCompleted = match.status === "completed";
+          const winnerA = isCompleted && match.playerA && match.winnerId === match.playerA.id;
+          const winnerB = isCompleted && match.playerB && match.winnerId === match.playerB.id;
+          const scoreAValue = getInputValueForMatch(match, "scoreA");
+          const scoreBValue = getInputValueForMatch(match, "scoreB");
+          const isSelected = isMatchDraftSelected(match.id);
+
+          if (isBye) {
+            return `
+              <div class="match-row">
+                <span>${getPlayerName(match.playerA)}</span>
+                <span class="match-vs">vs</span>
+                <span>${getPlayerName(match.playerB)}</span>
+                <span class="match-status">Descanso/Bye</span>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="result-match-card" data-match-card="${match.id}">
+              <label class="match-select-line">
+                <input type="checkbox" data-select-result="${match.id}" ${isSelected ? "checked" : ""} />
+                <span>Selecionar partida</span>
+              </label>
+
+              <div class="result-match-top">
+                <div class="result-player">
+                  ${getPlayerName(match.playerA)}
+                  ${winnerA ? `<div class="winner-badge">Vencedor</div>` : ""}
+                </div>
+
+                <div class="match-vs">vs</div>
+
+                <div class="result-player right">
+                  ${getPlayerName(match.playerB)}
+                  ${winnerB ? `<div class="winner-badge">Vencedor</div>` : ""}
+                </div>
+              </div>
+
+              <div class="result-controls">
+                <div class="score-box">
+                  <label>Placar A</label>
+                  <input class="score-input" type="number" min="0" value="${escapeHTML(scoreAValue)}" data-score-a="${match.id}" />
+                </div>
+
+                <div class="score-box">
+                  <label>Placar B</label>
+                  <input class="score-input" type="number" min="0" value="${escapeHTML(scoreBValue)}" data-score-b="${match.id}" />
+                </div>
+
+                <button type="button" class="btn-small" data-action="save-single-result" data-match-id="${match.id}">
+                  Salvar resultado
+                </button>
+
+                <button type="button" class="btn-secondary btn-small" data-action="clear-single-result" data-match-id="${match.id}">
+                  Limpar
+                </button>
+
+                <span class="result-state ${isCompleted ? "done" : ""}">
+                  ${isCompleted ? "Resultado lançado" : "Pendente"}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+        function renderStandingsTable(standings, qualifiedCount = 0) {
+      if (!standings || standings.length === 0) {
+        return `<p class="structure-empty">Nenhuma classificação criada.</p>`;
+      }
+
+      return `
+        <table class="structure-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jogador</th>
+              <th>J</th>
+              <th>V</th>
+              <th>D</th>
+              <th>Sets</th>
+              <th>Saldo</th>
+              <th>WR</th>
+              <th>Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${standings.map((row, index) => {
+              const isQualified = index < qualifiedCount;
+
+              return `
+                <tr class="${isQualified ? "qualified-row" : ""}">
+                  <td>${index + 1}</td>
+                  <td>
+                    ${escapeHTML(row.nickname)}
+                  </td>
+                  <td>${row.played || 0}</td>
+                  <td>${row.wins || 0}</td>
+                  <td>${row.losses || 0}</td>
+                  <td>${row.setsWon || 0}-${row.setsLost || 0}</td>
+                  <td>${row.setBalance || 0}</td>
+                  <td>${row.winRate || 0}%</td>
+                  <td>${row.points || 0}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderBulkResultActions(label) {
+      return `
+        <div class="bulk-result-actions">
+          <button type="button" data-action="save-selected-results">Salvar resultados selecionados</button>
+          <button type="button" class="btn-secondary" data-action="select-all-results">Selecionar todas</button>
+          <button type="button" class="btn-secondary" data-action="unselect-all-results">Desmarcar todas</button>
+          <button type="button" class="btn-secondary" data-action="clear-selected-results">Limpar selecionadas</button>
+          <button type="button" class="btn-danger" data-action="clear-all-results">Limpar todos os resultados</button>
+          <span>${label}</span>
+        </div>
+      `;
+    }
+
+    function renderLeagueStructure(structure) {
+      return `
+        <div class="structure-card">
+          <h4>${escapeHTML(structure.label)}</h4>
+          <p class="manager-meta">
+            ${structure.playersUsed} participantes. Vitória: ${structure.rules.pointsWin} pts. Derrota: ${structure.rules.pointsLoss} pts. Sem chave final.
+          </p>
+
+          ${renderStandingsTable(structure.standings)}
+          ${renderBulkResultActions("Preencha placares, marque as partidas desejadas e salve ou limpe em lote.")}
+        </div>
+
+        <div class="structure-grid">
+          ${structure.rounds.map((round) => `
+            <div class="structure-card">
+              <h4>${escapeHTML(round.name)}</h4>
+              <div class="match-list">
+                ${renderEditableMatchRows(round.matches)}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+        function getPlayableGroupMatches(structure) {
+      if (!structure || !structure.groups) return [];
+
+      return structure.groups.flatMap((group) => {
+        return group.rounds.flatMap((round) => {
+          return round.matches.filter((match) => match.playerA && match.playerB);
+        });
+      });
+    }
+
+    function isGroupStageFinished(structure) {
+      const matches = getPlayableGroupMatches(structure);
+
+      if (matches.length === 0) {
+        return false;
+      }
+
+      return matches.every((match) => match.status === "completed");
+    }
+
+    function getGroupQualifiers(structure) {
+      const advancePerGroup = Number(structure.settings.advancePerGroup || 0);
+
+      return structure.groups.flatMap((group, groupIndex) => {
+        return group.standings.slice(0, advancePerGroup).map((row, index) => ({
+          id: row.participantId,
+          nickname: row.nickname,
+          team: row.team || "",
+          groupId: group.id,
+          groupName: group.name,
+          groupIndex,
+          rank: index + 1,
+          seedLabel: `${group.name} #${index + 1}`
+        }));
+      });
+    }
+
+    function getPlayoffRoundNameByPlayerCount(playerCount) {
+      const names = {
+        64: "32 avos de final",
+        32: "16 avos de final",
+        16: "Oitavas de final",
+        8: "Quartas de final",
+        4: "Semifinais",
+        2: "Final"
+      };
+
+      return names[playerCount] || `Rodada com ${playerCount} jogadores`;
+    }
+
+          function buildPlayoffFirstRoundPairings(qualifiers) {
+      const byGroupAndRank = {};
+
+      qualifiers.forEach((player) => {
+        const key = `${player.groupIndex}-${player.rank}`;
+        byGroupAndRank[key] = player;
+      });
+
+      const groupIndexes = [...new Set(qualifiers.map((player) => player.groupIndex))]
+        .sort((a, b) => a - b);
+
+      const maxRank = Math.max(...qualifiers.map((player) => player.rank));
+      const pairings = [];
+
+      if (maxRank === 1) {
+        const ordered = [...qualifiers].sort((a, b) => a.groupIndex - b.groupIndex);
+        const half = ordered.length / 2;
+
+        for (let index = 0; index < half; index += 1) {
+          const playerA = ordered[index];
+          const playerB = ordered[ordered.length - 1 - index];
+
+          pairings.push({
+            playerA,
+            playerB,
+            rule: `${playerA.seedLabel} x ${playerB.seedLabel}`
+          });
+        }
+
+        return pairings;
+      }
+
+      const rankPairs = [];
+
+      for (let rank = 1; rank <= Math.floor(maxRank / 2); rank += 1) {
+        rankPairs.push([rank, maxRank - rank + 1]);
+      }
+
+      if (maxRank % 2 !== 0) {
+        const middleRank = Math.ceil(maxRank / 2);
+        rankPairs.push([middleRank, middleRank]);
+      }
+
+      rankPairs.forEach(([highRank, lowRank], rankPairIndex) => {
+        groupIndexes.forEach((groupIndex, orderIndex) => {
+          const opponentGroupIndex = groupIndexes[
+            (orderIndex + rankPairIndex + 1) % groupIndexes.length
+          ];
+
+          const playerA = byGroupAndRank[`${groupIndex}-${highRank}`];
+          const playerB = byGroupAndRank[`${opponentGroupIndex}-${lowRank}`];
+
+          if (playerA && playerB && playerA.id !== playerB.id) {
+            pairings.push({
+              playerA,
+              playerB,
+              rule: `${playerA.seedLabel} x ${playerB.seedLabel}`
+            });
+          }
+        });
+      });
+
+      const usedMatchKeys = new Set();
+
+      return pairings.filter((pairing) => {
+        const ids = [pairing.playerA.id, pairing.playerB.id].sort().join("|");
+
+        if (usedMatchKeys.has(ids)) {
+          return false;
+        }
+
+        usedMatchKeys.add(ids);
+        return true;
+      });
+    }
+
+        function buildRoundsFromPairings(pairings, tournamentKey, bracketKey, bracketLabel = "") {
+      const playerCount = pairings.length * 2;
+
+      const firstRoundMatches = pairings.map((pairing, index) => ({
+        id: `${tournamentKey}-${bracketKey}-r1-m${index + 1}`,
+        round: 1,
+        order: index + 1,
+        playerA: pairing.playerA,
+        playerB: pairing.playerB,
+        pairingRule: pairing.rule,
+        status: pairing.playerA && pairing.playerB ? "pending" : "bye",
+        scoreA: null,
+        scoreB: null,
+        winnerId: null,
+        resultWorkflow: createMatchWorkflow()
+      }));
+
+      const firstRoundName = bracketLabel
+        ? `${getPlayoffRoundNameByPlayerCount(playerCount)} - ${bracketLabel}`
+        : getPlayoffRoundNameByPlayerCount(playerCount);
+
+      const rounds = [
+        {
+          id: `${tournamentKey}-${bracketKey}-round-1`,
+          name: firstRoundName,
+          matches: firstRoundMatches
+        }
+      ];
+
+      let playersInRound = playerCount;
+      let roundNumber = 1;
+
+      while (playersInRound > 2) {
+        playersInRound = playersInRound / 2;
+        roundNumber += 1;
+
+        const matchCount = playersInRound / 2;
+
+        let roundName = getPlayoffRoundNameByPlayerCount(playersInRound);
+
+        if (bracketLabel && playersInRound === 2) {
+          roundName = `Final - ${bracketLabel}`;
+        } else if (bracketLabel) {
+          roundName = `${roundName} - ${bracketLabel}`;
+        }
+
+        rounds.push({
+          id: `${tournamentKey}-${bracketKey}-round-${roundNumber}`,
+          name: roundName,
+          matches: Array.from({ length: matchCount }, (_, index) => ({
+            id: `${tournamentKey}-${bracketKey}-r${roundNumber}-m${index + 1}`,
+            round: roundNumber,
+            order: index + 1,
+            playerA: null,
+            playerB: null,
+            pairingRule: "A definir",
+            status: "waiting",
+            scoreA: null,
+            scoreB: null,
+            winnerId: null,
+            sourceA: null,
+            sourceB: null,
+            resultWorkflow: createMatchWorkflow()
+          }))
+        });
+      }
+
+      return rounds;
+    }
+
+    function splitPairingsIntoSides(pairings) {
+      const sideA = [];
+      const sideB = [];
+
+      pairings.forEach((pairing, index) => {
+        if (index % 2 === 0) {
+          sideA.push(pairing);
+        } else {
+          sideB.push(pairing);
+        }
+      });
+
+      return {
+        sideA,
+        sideB
+      };
+    }
+
+    function buildPlayoffData(qualifiers, tournamentKey) {
+      const pairings = buildPlayoffFirstRoundPairings(qualifiers);
+      const totalQualified = qualifiers.length;
+
+      if (totalQualified <= 8) {
+        return {
+          mode: "single",
+          rounds: buildRoundsFromPairings(pairings, tournamentKey, "single"),
+          final: null,
+          thirdPlace: {
+            id: `${tournamentKey}-po-third-place`,
+            name: "Disputa de terceiro lugar",
+            playerA: null,
+            playerB: null,
+            status: "waiting-semifinal-losers",
+            scoreA: null,
+            scoreB: null,
+            winnerId: null,
+            resultWorkflow: createMatchWorkflow()
+          }
+        };
+      }
+
+      const { sideA, sideB } = splitPairingsIntoSides(pairings);
+
+      return {
+        mode: "split-sides",
+        sides: [
+          {
+            id: "A",
+            label: "Chave A",
+            totalPlayers: sideA.length * 2,
+            rounds: buildRoundsFromPairings(sideA, tournamentKey, "side-a", "Chave A")
+          },
+          {
+            id: "B",
+            label: "Chave B",
+            totalPlayers: sideB.length * 2,
+            rounds: buildRoundsFromPairings(sideB, tournamentKey, "side-b", "Chave B")
+          }
+        ],
+        final: {
+          id: `${tournamentKey}-po-grand-final`,
+          name: "Final Geral",
+          playerA: null,
+          playerB: null,
+          status: "waiting-side-winners",
+          scoreA: null,
+          scoreB: null,
+          winnerId: null,
+          resultWorkflow: createMatchWorkflow()
+        },
+          thirdPlace: {
+          id: `${tournamentKey}-po-third-place`,
+          name: "Disputa de terceiro lugar",
+          playerA: null,
+          playerB: null,
+          status: "waiting-side-final-losers",
+          scoreA: null,
+          scoreB: null,
+          winnerId: null,
+          resultWorkflow: createMatchWorkflow()
+        }
+      };
+    }
+
+    function generatePlayoffsFromGroups() {
+            activePlayoffMatchId = null;
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!tournament || !tournament.structure || tournament.structure.type !== "groups-playoffs") {
+        alert("Selecione um torneio de Grupos + Playoffs.");
+        return;
+      }
+
+      const structure = tournament.structure;
+
+      if (!isGroupStageFinished(structure)) {
+        alert("Finalize todas as partidas da fase de grupos antes de gerar os playoffs.");
+        return;
+      }
+
+      if (structure.playoffs && structure.playoffs.status === "generated") {
+        const confirmRegenerate = confirm("Os playoffs já foram gerados. Gerar novamente vai substituir a chave atual. Continuar?");
+        if (!confirmRegenerate) return;
+      }
+
+      const qualifiers = getGroupQualifiers(structure);
+      const expectedTotal = Number(structure.settings.playoffQualifiedTotal || 0);
+
+      if (qualifiers.length !== expectedTotal) {
+        alert(`A quantidade de classificados não fecha. Esperado: ${expectedTotal}. Encontrado: ${qualifiers.length}.`);
+        return;
+      }
+
+           const tournamentKey = tournament.slug || tournament.id;
+      const playoffData = buildPlayoffData(qualifiers, tournamentKey);
+
+      structure.playoffs = {
+        status: "generated",
+        totalQualified: qualifiers.length,
+        format: "single-elimination",
+        thirdPlaceMatch: true,
+        generatedAt: new Date().toISOString(),
+        qualifiers,
+        ...playoffData
+      };
+
+      tournament.structure = structure;
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      renderTournamentManager();
+      renderSavedTournaments();
+      renderStructurePreview(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+
+      alert("Playoffs gerados com os classificados dos grupos.");
+    }
+
+    function renderPlayoffPlayer(player) {
+      if (!player) {
+        return `
+          <div class="playoff-player empty">
+            A definir
+          </div>
+        `;
+      }
+
+      return `
+        <div class="playoff-player">
+          ${escapeHTML(player.nickname)}
+          <span>${escapeHTML(player.seedLabel || "")}</span>
+        </div>
+      `;
+    }
+
+    function renderPlayoffMatchRows(matches) {
+      return matches.map((match) => `
+        <div class="playoff-match">
+          ${renderPlayoffPlayer(match.playerA)}
+          <div class="playoff-vs">vs</div>
+          ${renderPlayoffPlayer(match.playerB)}
+        </div>
+      `).join("");
+    }
+
+        function createMatchWorkflow() {
+      return {
+        resultStatus: "none",
+        reportedBy: null,
+        confirmedBy: [],
+        disputedBy: null,
+        adminResolved: false,
+        resultLocked: false,
+
+        report: {
+          scoreA: null,
+          scoreB: null,
+          winnerId: null,
+          createdAt: null,
+          updatedAt: null
+        },
+
+        supportRequest: {
+          status: "none",
+          requestedBy: null,
+          reason: "",
+          createdAt: null,
+          resolvedBy: null,
+          resolvedAt: null
+        },
+
+        matchChat: {
+          enabled: true,
+          messages: []
+        }
+      };
+    }
+
+    function normalizeMatchWorkflow(match) {
+      if (!match.resultWorkflow) {
+        match.resultWorkflow = createMatchWorkflow();
+      }
+
+      if (!Array.isArray(match.resultWorkflow.confirmedBy)) {
+        match.resultWorkflow.confirmedBy = [];
+      }
+
+      if (!match.resultWorkflow.report) {
+        match.resultWorkflow.report = {
+          scoreA: match.scoreA ?? null,
+          scoreB: match.scoreB ?? null,
+          winnerId: match.winnerId ?? null,
+          createdAt: null,
+          updatedAt: null
+        };
+      }
+
+      if (!match.resultWorkflow.supportRequest) {
+        match.resultWorkflow.supportRequest = {
+          status: "none",
+          requestedBy: null,
+          reason: "",
+          createdAt: null,
+          resolvedBy: null,
+          resolvedAt: null
+        };
+      }
+
+      if (!match.resultWorkflow.matchChat) {
+        match.resultWorkflow.matchChat = {
+          enabled: true,
+          messages: []
+        };
+      }
+
+      return match.resultWorkflow;
+    }
+
+    function getCurrentUserId() {
+      return String(currentUser.id || currentUser.email || "local-user");
+    }
+
+    function getCurrentPlayerId() {
+      if (!currentUser.playerId) {
+        return null;
+      }
+
+      return String(currentUser.playerId);
+    }
+
+    function getPlayerId(player) {
+      if (!player) {
+        return null;
+      }
+
+      return String(player.id || player.participantId || player.nickname || player.name || "");
+    }
+
+    function getMatchPlayerIds(match) {
+      return [
+        getPlayerId(match.playerA),
+        getPlayerId(match.playerB)
+      ].filter(Boolean);
+    }
+
+    function isAdminOrOrganizerForTournament(tournament) {
+      const permissions = currentUser.permissions || {};
+
+      return Boolean(
+        currentUser.role === "admin" ||
+        currentUser.role === "organizer" ||
+        permissions.canCreateTournament ||
+        permissions.canManageTournamentResults
+      );
+    }
+
+    function isCurrentPlayerInMatch(match) {
+      const currentPlayerId = getCurrentPlayerId();
+
+      if (!currentPlayerId) {
+        return false;
+      }
+
+      return getMatchPlayerIds(match).includes(currentPlayerId);
+    }
+
+    function canCurrentUserReportMatch(match, tournament) {
+      if (isAdminOrOrganizerForTournament(tournament)) {
+        return true;
+      }
+
+      return isCurrentPlayerInMatch(match);
+    }
+
+    function canCurrentUserConfirmMatch(match, tournament) {
+      if (isAdminOrOrganizerForTournament(tournament)) {
+        return true;
+      }
+
+      return isCurrentPlayerInMatch(match);
+    }
+
+    function canCurrentUserResolveMatch(match, tournament) {
+      const permissions = currentUser.permissions || {};
+
+      return Boolean(
+        isAdminOrOrganizerForTournament(tournament) ||
+        permissions.canResolveMatchDisputes
+      );
+    }
+
+    function canCurrentUserViewMatchChat(match, tournament) {
+      const permissions = currentUser.permissions || {};
+
+      return Boolean(
+        permissions.canViewAllMatchChats ||
+        isAdminOrOrganizerForTournament(tournament) ||
+        isCurrentPlayerInMatch(match)
+      );
+    }
+
+    function canCurrentUserRequestMatchSupport(match, tournament) {
+      return Boolean(
+        !isAdminOrOrganizerForTournament(tournament) &&
+        isCurrentPlayerInMatch(match)
+      );
+    }
+
+    function getMatchResultStatusLabel(match) {
+      const workflow = normalizeMatchWorkflow(match);
+
+      const labels = {
+        none: "Sem resultado",
+        pending: "Aguardando confirmação",
+        confirmed: "Resultado confirmado",
+        disputed: "Resultado contestado",
+        "admin-resolved": "Resolvido por admin"
+      };
+
+      return labels[workflow.resultStatus] || "Sem resultado";
+    }
+
+        function isMatchResultApproved(match) {
+      if (!match) {
+        return false;
+      }
+
+      const workflow = normalizeMatchWorkflow(match);
+
+      return Boolean(
+        match.status === "completed" ||
+        workflow.resultStatus === "confirmed" ||
+        workflow.resultStatus === "admin-resolved"
+      );
+    }
+
+    function getApprovedMatchScore(match, slot) {
+      if (!isMatchResultApproved(match)) {
+        return "";
+      }
+
+      const field = slot === "playerA" ? "scoreA" : "scoreB";
+      const workflow = normalizeMatchWorkflow(match);
+
+      if (match[field] !== null && match[field] !== undefined) {
+        return match[field];
+      }
+
+      if (
+        workflow.report &&
+        workflow.report[field] !== null &&
+        workflow.report[field] !== undefined
+      ) {
+        return workflow.report[field];
+      }
+
+      return "";
+    }
+
+    function isMatchSlotWinner(match, slot) {
+      if (!isMatchResultApproved(match) || !match.winnerId || !match[slot]) {
+        return false;
+      }
+
+      return String(match[slot].id) === String(match.winnerId);
+    }
+
+    function renderBracketMatchPlayer(match, slot) {
+      const player = match ? match[slot] : null;
+
+      if (!player) {
+        return renderBracketPlayer(null);
+      }
+
+      const score = getApprovedMatchScore(match, slot);
+      const winnerClass = isMatchSlotWinner(match, slot) ? "winner" : "";
+
+      return `
+        <div class="playoff-bracket-player ${winnerClass}">
+          ${
+            score !== ""
+              ? `<strong class="playoff-bracket-player-score">${escapeHTML(score)}</strong>`
+              : ""
+          }
+
+          <strong class="playoff-bracket-player-name">
+            ${escapeHTML(player.nickname || player.name || "Jogador")}
+          </strong>
+
+          <span>
+            ${escapeHTML(player.seedLabel || player.team || "")}
+          </span>
+        </div>
+      `;
+    }
+
+        function renderBracketPlayer(player) {
+      if (!player) {
+        return `
+          <div class="playoff-bracket-player empty">
+            A definir
+          </div>
+        `;
+      }
+
+      return `
+        <div class="playoff-bracket-player">
+          ${escapeHTML(player.nickname)}
+          <span>${escapeHTML(player.seedLabel || "")}</span>
+        </div>
+      `;
+    }
+
+        function getMatchPlayerName(player) {
+      if (!player) {
+        return "A definir";
+      }
+
+      return player.nickname || player.name || player.playerName || "Jogador";
+    }
+
+    function getAllPlayoffMatches(playoffs) {
+      const matches = [];
+
+      if (!playoffs) {
+        return matches;
+      }
+
+      if (Array.isArray(playoffs.rounds)) {
+        playoffs.rounds.forEach((round) => {
+          round.matches.forEach((match) => matches.push(match));
+        });
+      }
+
+      if (Array.isArray(playoffs.sides)) {
+        playoffs.sides.forEach((side) => {
+          side.rounds.forEach((round) => {
+            round.matches.forEach((match) => matches.push(match));
+          });
+        });
+      }
+
+      if (playoffs.final) {
+        matches.push(playoffs.final);
+      }
+
+      if (playoffs.thirdPlace) {
+        matches.push(playoffs.thirdPlace);
+      }
+
+      return matches;
+    }
+
+    function findPlayoffMatchById(playoffs, matchId) {
+      return getAllPlayoffMatches(playoffs).find((match) => String(match.id) === String(matchId));
+    }
+
+    function matchHasAnyPlayer(match) {
+      return Boolean(match && (match.playerA || match.playerB));
+    }
+
+    function renderMatchWorkflowActions(match) {
+      if (!matchHasAnyPlayer(match)) {
+        return "";
+      }
+
+      return `
+        <div class="match-workflow-actions">
+          <button type="button" data-action="open-match-workflow" data-match-id="${escapeHTML(match.id)}">
+            Gerenciar
+          </button>
+        </div>
+      `;
+    }
+
+        function getWorkflowScoreValue(match, field) {
+      const workflow = normalizeMatchWorkflow(match);
+
+      if (
+        workflow.report &&
+        workflow.report[field] !== null &&
+        workflow.report[field] !== undefined
+      ) {
+        return workflow.report[field];
+      }
+
+      if (match[field] !== null && match[field] !== undefined) {
+        return match[field];
+      }
+
+      return "";
+    }
+
+    function getMatchWinnerName(match) {
+      if (!match || !match.winnerId) {
+        return "A definir";
+      }
+
+      const winnerId = String(match.winnerId);
+
+      if (match.playerA && String(match.playerA.id) === winnerId) {
+        return getMatchPlayerName(match.playerA);
+      }
+
+      if (match.playerB && String(match.playerB.id) === winnerId) {
+        return getMatchPlayerName(match.playerB);
+      }
+
+      return "A definir";
+    }
+
+    function renderMatchReportSummary(match) {
+      const workflow = normalizeMatchWorkflow(match);
+      const hasReport =
+        workflow.report &&
+        workflow.report.scoreA !== null &&
+        workflow.report.scoreB !== null;
+
+      if (!hasReport) {
+        return `
+          <div class="match-report-summary">
+            Nenhum placar registrado para esta partida ainda.
+          </div>
+        `;
+      }
+
+      return `
+        <div class="match-report-summary">
+          Placar atual:
+          <strong>${escapeHTML(getMatchPlayerName(match.playerA))}</strong>
+          ${escapeHTML(workflow.report.scoreA)}
+          x
+          ${escapeHTML(workflow.report.scoreB)}
+          <strong>${escapeHTML(getMatchPlayerName(match.playerB))}</strong>
+          <br />
+          Vencedor: <strong>${escapeHTML(getMatchWinnerName(match))}</strong>
+        </div>
+      `;
+    }
+
+    function renderMatchResultForm(match) {
+      return `
+        <div class="match-result-form">
+          <div class="score-box">
+            <label>${escapeHTML(getMatchPlayerName(match.playerA))}</label>
+            <input
+              type="number"
+              min="0"
+              class="score-input"
+              data-playoff-score-a="${escapeHTML(match.id)}"
+              value="${escapeHTML(getWorkflowScoreValue(match, "scoreA"))}"
+              placeholder="0"
+            />
+          </div>
+
+          <div class="match-result-separator">x</div>
+
+          <div class="score-box">
+            <label>${escapeHTML(getMatchPlayerName(match.playerB))}</label>
+            <input
+              type="number"
+              min="0"
+              class="score-input"
+              data-playoff-score-b="${escapeHTML(match.id)}"
+              value="${escapeHTML(getWorkflowScoreValue(match, "scoreB"))}"
+              placeholder="0"
+            />
+          </div>
+        </div>
+      `;
+    }
+
+    function getPlayoffScoreInputs(matchId) {
+      return {
+        scoreAInput: structureOutput.querySelector(`[data-playoff-score-a="${CSS.escape(String(matchId))}"]`),
+        scoreBInput: structureOutput.querySelector(`[data-playoff-score-b="${CSS.escape(String(matchId))}"]`)
+      };
+    }
+
+        function cloneMatchPlayer(player) {
+      if (!player) {
+        return null;
+      }
+
+      return {
+        ...player
+      };
+    }
+
+    function getCompletedMatchWinner(match) {
+      if (!match || match.status !== "completed" || !match.winnerId) {
+        return null;
+      }
+
+      const winnerId = String(match.winnerId);
+
+      if (match.playerA && String(match.playerA.id) === winnerId) {
+        return match.playerA;
+      }
+
+      if (match.playerB && String(match.playerB.id) === winnerId) {
+        return match.playerB;
+      }
+
+      return null;
+    }
+
+    function getCompletedMatchLoser(match) {
+      if (!match || match.status !== "completed" || !match.winnerId) {
+        return null;
+      }
+
+      const winnerId = String(match.winnerId);
+
+      if (match.playerA && String(match.playerA.id) !== winnerId) {
+        return match.playerA;
+      }
+
+      if (match.playerB && String(match.playerB.id) !== winnerId) {
+        return match.playerB;
+      }
+
+      return null;
+    }
+
+    function resetMatchResult(match) {
+      match.scoreA = null;
+      match.scoreB = null;
+      match.winnerId = null;
+      match.updatedAt = new Date().toISOString();
+
+      if (match.playerA && match.playerB) {
+        match.status = "pending";
+      } else {
+        match.status = "waiting";
+      }
+
+      match.resultWorkflow = createMatchWorkflow();
+    }
+
+    function setMatchPlayerSlot(match, slot, player) {
+      if (!match) {
+        return;
+      }
+
+      const previousPlayerId = match[slot] ? String(match[slot].id) : null;
+      const nextPlayerId = player ? String(player.id) : null;
+
+      match[slot] = cloneMatchPlayer(player);
+
+      if (previousPlayerId !== nextPlayerId) {
+        resetMatchResult(match);
+      }
+
+      if (match.playerA && match.playerB && match.status === "waiting") {
+        match.status = "pending";
+      }
+    }
+
+    function advanceMatchInsideRounds(rounds, matchId) {
+      if (!Array.isArray(rounds)) {
+        return {
+          found: false
+        };
+      }
+
+      for (let roundIndex = 0; roundIndex < rounds.length; roundIndex += 1) {
+        const round = rounds[roundIndex];
+        const matchIndex = round.matches.findIndex((match) => {
+          return String(match.id) === String(matchId);
+        });
+
+        if (matchIndex === -1) {
+          continue;
+        }
+
+        const match = round.matches[matchIndex];
+        const winner = getCompletedMatchWinner(match);
+        const loser = getCompletedMatchLoser(match);
+        const isFinalOfRounds = roundIndex === rounds.length - 1;
+
+        if (!winner) {
+          return {
+            found: true,
+            advanced: false,
+            match,
+            winner: null,
+            loser: null,
+            roundIndex,
+            matchIndex,
+            isFinalOfRounds
+          };
+        }
+
+        if (!isFinalOfRounds) {
+          const nextRound = rounds[roundIndex + 1];
+          const nextMatch = nextRound.matches[Math.floor(matchIndex / 2)];
+          const slot = matchIndex % 2 === 0 ? "playerA" : "playerB";
+
+          setMatchPlayerSlot(nextMatch, slot, winner);
+        }
+
+        return {
+          found: true,
+          advanced: true,
+          match,
+          winner,
+          loser,
+          roundIndex,
+          matchIndex,
+          isFinalOfRounds
+        };
+      }
+
+      return {
+        found: false
+      };
+    }
+
+    function advanceSinglePlayoffResult(playoffs, matchId) {
+      const result = advanceMatchInsideRounds(playoffs.rounds, matchId);
+
+      if (!result.found || !result.advanced) {
+        return;
+      }
+
+      const semifinalRoundIndex = playoffs.rounds.length - 2;
+
+      if (
+        playoffs.thirdPlace &&
+        result.roundIndex === semifinalRoundIndex &&
+        result.loser
+      ) {
+        const slot = result.matchIndex % 2 === 0 ? "playerA" : "playerB";
+        setMatchPlayerSlot(playoffs.thirdPlace, slot, result.loser);
+      }
+    }
+
+    function advanceSplitSidePlayoffResult(playoffs, matchId) {
+      if (!Array.isArray(playoffs.sides)) {
+        return;
+      }
+
+      for (const side of playoffs.sides) {
+        const result = advanceMatchInsideRounds(side.rounds, matchId);
+
+        if (!result.found || !result.advanced) {
+          continue;
+        }
+
+        if (result.isFinalOfRounds) {
+          const isSideA = side.id === "A";
+          const finalSlot = isSideA ? "playerA" : "playerB";
+          const thirdPlaceSlot = isSideA ? "playerA" : "playerB";
+
+          if (playoffs.final && result.winner) {
+            setMatchPlayerSlot(playoffs.final, finalSlot, result.winner);
+          }
+
+          if (playoffs.thirdPlace && result.loser) {
+            setMatchPlayerSlot(playoffs.thirdPlace, thirdPlaceSlot, result.loser);
+          }
+        }
+
+        return;
+      }
+    }
+
+    function advancePlayoffResult(tournament, matchId) {
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        return;
+      }
+
+      const playoffs = tournament.structure.playoffs;
+
+      if (playoffs.mode === "split-sides") {
+        advanceSplitSidePlayoffResult(playoffs, matchId);
+        return;
+      }
+
+      advanceSinglePlayoffResult(playoffs, matchId);
+    }
+
+    function savePlayoffResult(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhum playoff encontrado para salvar resultado.");
+        return;
+      }
+
+      const playoffs = tournament.structure.playoffs;
+      const match = findPlayoffMatchById(playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!match.playerA || !match.playerB) {
+        alert("Esta partida ainda não possui os dois jogadores definidos.");
+        return;
+      }
+
+      if (!canCurrentUserReportMatch(match, tournament)) {
+        alert("Você não tem permissão para registrar resultado nesta partida.");
+        return;
+      }
+
+      const { scoreAInput, scoreBInput } = getPlayoffScoreInputs(match.id);
+
+      if (!scoreAInput || !scoreBInput) {
+        alert("Campos de placar não encontrados.");
+        return;
+      }
+
+      const parsed = parseScoreInputs(scoreAInput, scoreBInput, match, tournament);
+
+      if (!parsed.valid) {
+        alert(parsed.message);
+        return;
+      }
+
+      const workflow = normalizeMatchWorkflow(match);
+      const now = new Date().toISOString();
+      const winnerId = parsed.scoreA > parsed.scoreB ? match.playerA.id : match.playerB.id;
+      const isAdmin = isAdminOrOrganizerForTournament(tournament);
+
+      workflow.report = {
+        scoreA: parsed.scoreA,
+        scoreB: parsed.scoreB,
+        winnerId,
+        createdAt: workflow.report && workflow.report.createdAt ? workflow.report.createdAt : now,
+        updatedAt: now
+      };
+
+      workflow.reportedBy = getCurrentUserId();
+      workflow.disputedBy = null;
+
+      match.scoreA = parsed.scoreA;
+      match.scoreB = parsed.scoreB;
+      match.winnerId = winnerId;
+      match.updatedAt = now;
+
+      if (isAdmin) {
+        workflow.resultStatus = "confirmed";
+        workflow.confirmedBy = [getCurrentUserId()];
+        workflow.adminResolved = true;
+        workflow.resultLocked = true;
+
+        match.status = "completed";
+
+        advancePlayoffResult(tournament, match.id);
+      } else {
+        workflow.resultStatus = "pending";
+        workflow.confirmedBy = [getCurrentUserId()];
+        workflow.adminResolved = false;
+        workflow.resultLocked = false;
+
+        match.status = "pending-confirmation";
+      }
+
+      tournament.updatedAt = now;
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+
+      alert(isAdmin
+        ? "Resultado registrado e validado pelo administrador."
+        : "Resultado registrado. Aguardando confirmação do adversário."
+      );
+    }
+
+    function confirmPlayoffResult(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhum playoff encontrado.");
+        return;
+      }
+
+      const match = findPlayoffMatchById(tournament.structure.playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!canCurrentUserConfirmMatch(match, tournament)) {
+        alert("Você não tem permissão para confirmar esta partida.");
+        return;
+      }
+
+      const workflow = normalizeMatchWorkflow(match);
+      const hasReport =
+        workflow.report &&
+        workflow.report.scoreA !== null &&
+        workflow.report.scoreB !== null;
+
+      if (!hasReport) {
+        alert("Ainda não existe resultado registrado para confirmar.");
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const isAdmin = isAdminOrOrganizerForTournament(tournament);
+      const currentId = getCurrentUserId();
+
+      if (!workflow.confirmedBy.includes(currentId)) {
+        workflow.confirmedBy.push(currentId);
+      }
+
+      if (isAdmin) {
+        workflow.resultStatus = "confirmed";
+        workflow.adminResolved = true;
+        workflow.resultLocked = true;
+
+        match.scoreA = workflow.report.scoreA;
+        match.scoreB = workflow.report.scoreB;
+        match.winnerId = workflow.report.winnerId;
+        match.status = "completed";
+        match.updatedAt = now;
+
+        advancePlayoffResult(tournament, match.id);
+
+        tournament.updatedAt = now;
+        updateTournament(tournament);
+        refreshSelectedTournamentView();
+
+        alert("Resultado validado pelo administrador.");
+        return;
+      }
+
+      const playerIds = getMatchPlayerIds(match);
+      const allPlayersConfirmed = playerIds.every((playerId) => {
+        return workflow.confirmedBy.includes(playerId);
+      });
+
+      if (allPlayersConfirmed) {
+        workflow.resultStatus = "confirmed";
+        workflow.resultLocked = true;
+
+        match.scoreA = workflow.report.scoreA;
+        match.scoreB = workflow.report.scoreB;
+        match.winnerId = workflow.report.winnerId;
+        match.status = "completed";
+        match.updatedAt = now;
+
+        advancePlayoffResult(tournament, match.id);
+      } else {
+        workflow.resultStatus = "pending";
+        match.status = "pending-confirmation";
+        match.updatedAt = now;
+      }
+
+      tournament.updatedAt = now;
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+
+      alert(allPlayersConfirmed
+        ? "Resultado confirmado pelos dois jogadores."
+        : "Sua confirmação foi registrada. Ainda falta a confirmação do adversário."
+      );
+    }
+
+    function disputePlayoffResult(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhum playoff encontrado.");
+        return;
+      }
+
+      const match = findPlayoffMatchById(tournament.structure.playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!canCurrentUserResolveMatch(match, tournament) && !isCurrentPlayerInMatch(match)) {
+        alert("Você não tem permissão para contestar ou resolver esta partida.");
+        return;
+      }
+
+      const workflow = normalizeMatchWorkflow(match);
+
+      workflow.resultStatus = "disputed";
+      workflow.disputedBy = getCurrentUserId();
+      workflow.resultLocked = false;
+
+      match.status = "disputed";
+      match.updatedAt = new Date().toISOString();
+
+      tournament.updatedAt = new Date().toISOString();
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+
+      alert("Partida marcada como resultado contestado.");
+    }
+
+        function getCurrentUserDisplayName() {
+      return currentUser.name || currentUser.nickname || currentUser.id || "Usuário";
+    }
+
+    function formatChatTimestamp(value) {
+      if (!value) {
+        return "";
+      }
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return "";
+      }
+
+      return date.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function getMatchChatMessages(match) {
+      const workflow = normalizeMatchWorkflow(match);
+
+      if (!workflow.matchChat) {
+        workflow.matchChat = {
+          enabled: true,
+          messages: []
+        };
+      }
+
+      if (!Array.isArray(workflow.matchChat.messages)) {
+        workflow.matchChat.messages = [];
+      }
+
+      return workflow.matchChat.messages;
+    }
+
+    function renderMatchChatMessage(message) {
+      const currentUserId = getCurrentUserId();
+      const isOwn = String(message.authorId) === String(currentUserId);
+      const isAdminMessage = message.authorRole === "admin" || message.authorRole === "organizer";
+
+      const classes = [
+        "match-chat-message",
+        isOwn ? "own" : "",
+        isAdminMessage ? "admin" : ""
+      ].join(" ");
+
+      return `
+        <div class="${classes}">
+          <div class="match-chat-meta">
+            <strong>${escapeHTML(message.authorName || "Usuário")}</strong>
+            <span>${escapeHTML(formatChatTimestamp(message.createdAt))}</span>
+          </div>
+
+          <div class="match-chat-body">
+            ${escapeHTML(message.body || "")}
+          </div>
+        </div>
+      `;
+    }
+
+        function getSupportRequest(match) {
+      const workflow = normalizeMatchWorkflow(match);
+
+      if (!workflow.supportRequest) {
+        workflow.supportRequest = {
+          status: "none",
+          requestedBy: null,
+          reason: "",
+          createdAt: null,
+          resolvedBy: null,
+          resolvedAt: null
+        };
+      }
+
+      return workflow.supportRequest;
+    }
+
+    function getSupportStatusLabel(status) {
+      const labels = {
+        none: "Sem chamado",
+        open: "Ajuda solicitada",
+        "in-review": "Em análise pelo admin",
+        resolved: "Chamado resolvido"
+      };
+
+      return labels[status] || "Sem chamado";
+    }
+
+    function hasActiveSupportRequest(match) {
+      const support = getSupportRequest(match);
+      return support.status === "open" || support.status === "in-review";
+    }
+
+    function renderMatchSupportBadge(match) {
+      const support = getSupportRequest(match);
+
+      if (support.status === "none") {
+        return "";
+      }
+
+      const resolvedClass = support.status === "resolved" ? "resolved" : "";
+
+      return `
+        <div class="match-support-badge ${resolvedClass}">
+          ${escapeHTML(getSupportStatusLabel(support.status))}
+        </div>
+      `;
+    }
+
+    function getAllSupportRequests(playoffs) {
+      return getAllPlayoffMatches(playoffs)
+        .filter((match) => {
+          const support = getSupportRequest(match);
+          return support.status === "open" || support.status === "in-review";
+        })
+        .map((match) => {
+          const support = getSupportRequest(match);
+
+          return {
+            match,
+            support
+          };
+        });
+    }
+
+    function renderSupportOverview(playoffs) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !isAdminOrOrganizerForTournament(tournament)) {
+        return "";
+      }
+
+      const requests = getAllSupportRequests(playoffs);
+
+      if (requests.length === 0) {
+        return "";
+      }
+
+      return `
+        <div class="support-overview">
+          <h5>Chamados abertos nas partidas</h5>
+
+          <div class="support-list">
+            ${requests.map(({ match, support }) => `
+              <div class="support-item">
+                <div>
+                  <strong>
+                    ${escapeHTML(getMatchPlayerName(match.playerA))}
+                    x
+                    ${escapeHTML(getMatchPlayerName(match.playerB))}
+                  </strong>
+
+                  <span>
+                    ${escapeHTML(getSupportStatusLabel(support.status))}
+                    ${support.reason ? ` — ${escapeHTML(support.reason)}` : ""}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-secondary btn-small"
+                  data-action="open-match-workflow"
+                  data-match-id="${escapeHTML(match.id)}"
+                >
+                  Abrir partida
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMatchSupportPanel(match) {
+      const tournament = getSelectedTournament();
+      const support = getSupportRequest(match);
+
+      if (support.status === "none") {
+        return "";
+      }
+
+      const isAdmin = tournament ? isAdminOrOrganizerForTournament(tournament) : false;
+
+      return `
+        <div class="match-support-panel">
+          <strong>${escapeHTML(getSupportStatusLabel(support.status))}</strong>
+
+          <p>
+            Motivo:
+            <span class="support-reason">
+              ${escapeHTML(support.reason || "Nenhum motivo informado.")}
+            </span>
+          </p>
+
+          ${
+            isAdmin && support.status !== "resolved"
+              ? `
+                <div class="match-detail-actions">
+                  <button
+                    type="button"
+                    class="match-detail-warning"
+                    data-action="review-match-support"
+                    data-match-id="${escapeHTML(match.id)}"
+                  >
+                    Marcar em análise
+                  </button>
+
+                  <button
+                    type="button"
+                    class="match-detail-primary"
+                    data-action="resolve-match-support"
+                    data-match-id="${escapeHTML(match.id)}"
+                  >
+                    Resolver chamado
+                  </button>
+
+                  <button
+                    type="button"
+                    class="match-detail-secondary"
+                    data-action="open-match-chat"
+                    data-match-id="${escapeHTML(match.id)}"
+                  >
+                    Ver chat
+                  </button>
+                </div>
+              `
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function addSystemChatMessage(match, body) {
+      const messages = getMatchChatMessages(match);
+
+      messages.push({
+        id: `system-${Date.now()}`,
+        authorId: "system",
+        authorName: "Sistema SaberWolf",
+        authorRole: "system",
+        body,
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    function requestMatchSupport(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhuma partida de playoff encontrada.");
+        return;
+      }
+
+      const match = findPlayoffMatchById(tournament.structure.playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!canCurrentUserRequestMatchSupport(match, tournament)) {
+        alert("Somente jogadores participantes da partida podem pedir ajuda.");
+        return;
+      }
+
+      const reason = prompt("Explique rapidamente o problema da partida:");
+
+      if (reason === null) {
+        return;
+      }
+
+      const support = getSupportRequest(match);
+      const now = new Date().toISOString();
+
+      support.status = "open";
+      support.requestedBy = getCurrentUserId();
+      support.reason = reason.trim() || "Jogador solicitou ajuda sem informar motivo.";
+      support.createdAt = now;
+      support.resolvedBy = null;
+      support.resolvedAt = null;
+
+      addSystemChatMessage(
+        match,
+        `Pedido de ajuda aberto por ${getCurrentUserDisplayName()}: ${support.reason}`
+      );
+
+      match.updatedAt = now;
+      tournament.updatedAt = now;
+
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+
+      alert("Pedido de ajuda enviado para a administração.");
+    }
+
+    function reviewMatchSupport(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhuma partida de playoff encontrada.");
+        return;
+      }
+
+      const match = findPlayoffMatchById(tournament.structure.playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!isAdminOrOrganizerForTournament(tournament)) {
+        alert("Somente administradores/organizadores podem analisar chamados.");
+        return;
+      }
+
+      const support = getSupportRequest(match);
+
+      if (support.status === "none") {
+        alert("Esta partida não possui chamado aberto.");
+        return;
+      }
+
+      support.status = "in-review";
+
+      addSystemChatMessage(
+        match,
+        `${getCurrentUserDisplayName()} marcou o chamado como em análise.`
+      );
+
+      match.updatedAt = new Date().toISOString();
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+    }
+
+    function resolveMatchSupport(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhuma partida de playoff encontrada.");
+        return;
+      }
+
+      const match = findPlayoffMatchById(tournament.structure.playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!isAdminOrOrganizerForTournament(tournament)) {
+        alert("Somente administradores/organizadores podem resolver chamados.");
+        return;
+      }
+
+      const support = getSupportRequest(match);
+      const now = new Date().toISOString();
+
+      if (support.status === "none") {
+        alert("Esta partida não possui chamado aberto.");
+        return;
+      }
+
+      support.status = "resolved";
+      support.resolvedBy = getCurrentUserId();
+      support.resolvedAt = now;
+
+      addSystemChatMessage(
+        match,
+        `${getCurrentUserDisplayName()} resolveu o chamado desta partida.`
+      );
+
+      match.updatedAt = now;
+      tournament.updatedAt = now;
+
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+
+      alert("Chamado resolvido.");
+    }
+
+    function renderMatchChatPanel(match) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !canCurrentUserViewMatchChat(match, tournament)) {
+        return `
+          <div class="match-chat-panel">
+            <div class="match-chat-empty">
+              Você não tem permissão para visualizar o chat desta partida.
+            </div>
+          </div>
+        `;
+      }
+
+      const messages = getMatchChatMessages(match);
+
+      return `
+        <div class="match-chat-panel">
+          <div class="match-chat-header">
+            <strong>Chat da partida</strong>
+            <span>${messages.length} mensagem(ns)</span>
+          </div>
+
+          <div class="match-chat-messages">
+            ${
+              messages.length > 0
+                ? messages.map(renderMatchChatMessage).join("")
+                : `
+                  <div class="match-chat-empty">
+                    Nenhuma mensagem ainda. Use este chat para combinar a partida, avisar problemas ou registrar informações úteis para o admin.
+                  </div>
+                `
+            }
+          </div>
+
+          <div class="match-chat-composer">
+            <textarea
+              data-match-chat-input="${escapeHTML(match.id)}"
+              placeholder="Digite uma mensagem para o chat desta partida..."
+            ></textarea>
+
+            <div class="match-chat-actions">
+              <button
+                type="button"
+                class="match-detail-primary"
+                data-action="send-match-chat"
+                data-match-id="${escapeHTML(match.id)}"
+              >
+                Enviar mensagem
+              </button>
+
+              <button
+                type="button"
+                class="match-detail-secondary"
+                data-action="close-match-chat"
+                data-match-id="${escapeHTML(match.id)}"
+              >
+                Fechar chat
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getMatchChatInput(matchId) {
+      return structureOutput.querySelector(
+        `[data-match-chat-input="${CSS.escape(String(matchId))}"]`
+      );
+    }
+
+    function sendMatchChatMessage(matchId) {
+      const tournament = getSelectedTournament();
+
+      if (!tournament || !tournament.structure || !tournament.structure.playoffs) {
+        alert("Nenhuma partida de playoff encontrada.");
+        return;
+      }
+
+      const match = findPlayoffMatchById(tournament.structure.playoffs, matchId);
+
+      if (!match) {
+        alert("Partida não encontrada.");
+        return;
+      }
+
+      if (!canCurrentUserViewMatchChat(match, tournament)) {
+        alert("Você não tem permissão para enviar mensagem neste chat.");
+        return;
+      }
+
+      const input = getMatchChatInput(match.id);
+
+      if (!input) {
+        alert("Campo de mensagem não encontrado.");
+        return;
+      }
+
+      const body = input.value.trim();
+
+      if (!body) {
+        alert("Digite uma mensagem antes de enviar.");
+        return;
+      }
+
+      const messages = getMatchChatMessages(match);
+
+      messages.push({
+        id: `chat-${Date.now()}`,
+        authorId: getCurrentUserId(),
+        authorName: getCurrentUserDisplayName(),
+        authorRole: currentUser.role || "user",
+        body,
+        createdAt: new Date().toISOString()
+      });
+
+      match.updatedAt = new Date().toISOString();
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      refreshSelectedTournamentView();
+
+      setTimeout(() => {
+        const panel = document.querySelector(".match-chat-panel");
+
+        if (panel) {
+          panel.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+        }
+      }, 0);
+    }
+
+          function renderActivePlayoffMatchPanel(playoffs) {
+      if (!activePlayoffMatchId) {
+        return "";
+      }
+
+      const match = findPlayoffMatchById(playoffs, activePlayoffMatchId);
+
+      if (!match) {
+        return "";
+      }
+
+      const tournament = getSelectedTournament();
+      const isAdmin = tournament ? isAdminOrOrganizerForTournament(tournament) : false;
+      const isParticipant = isCurrentPlayerInMatch(match);
+      normalizeMatchWorkflow(match);
+
+      const playerActions = isParticipant && !isAdmin
+        ? `
+          <button type="button" class="match-detail-primary" data-action="report-playoff-result" data-match-id="${escapeHTML(match.id)}">
+            Registrar resultado
+          </button>
+
+          <button type="button" class="match-detail-secondary" data-action="confirm-playoff-result" data-match-id="${escapeHTML(match.id)}">
+            Confirmar resultado
+          </button>
+
+          <button type="button" class="match-detail-danger" data-action="dispute-playoff-result" data-match-id="${escapeHTML(match.id)}">
+            Contestar
+          </button>
+
+          <button type="button" class="match-detail-warning" data-action="request-match-support" data-match-id="${escapeHTML(match.id)}">
+            Pedir ajuda
+          </button>
+
+          <button type="button" class="match-detail-secondary" data-action="open-match-chat" data-match-id="${escapeHTML(match.id)}">
+            Chat da partida
+          </button>
+        `
+        : "";
+
+      const adminActions = isAdmin
+        ? `
+          <button type="button" class="match-detail-primary" data-action="report-playoff-result" data-match-id="${escapeHTML(match.id)}">
+            Registrar/editar resultado
+          </button>
+
+          <button type="button" class="match-detail-secondary" data-action="confirm-playoff-result" data-match-id="${escapeHTML(match.id)}">
+            Validar resultado
+          </button>
+
+          <button type="button" class="match-detail-danger" data-action="dispute-playoff-result" data-match-id="${escapeHTML(match.id)}">
+            Resolver conflito
+          </button>
+
+          <button type="button" class="match-detail-secondary" data-action="open-match-chat" data-match-id="${escapeHTML(match.id)}">
+            Ver chat da partida
+          </button>
+        `
+        : "";
+
+      const noActions = !isAdmin && !isParticipant
+        ? `
+          <p style="margin: 0; color: var(--muted); font-size: 0.78rem;">
+            Você não tem permissão para gerenciar esta partida.
+          </p>
+        `
+        : "";
+
+      return `
+        <div class="match-detail-panel">
+          <div class="match-detail-header">
+            <div>
+              <h5>Gerenciar partida</h5>
+              <p>
+                Status: ${escapeHTML(getMatchResultStatusLabel(match))}
+              </p>
+            </div>
+
+            <button type="button" class="match-detail-close" data-action="close-match-workflow">
+              Fechar
+            </button>
+          </div>
+
+          <div class="match-detail-grid">
+            <div class="match-detail-player">
+              <strong>${escapeHTML(getMatchPlayerName(match.playerA))}</strong>
+              <span>Jogador A</span>
+            </div>
+
+            <div class="match-detail-player">
+              <strong>${escapeHTML(getMatchPlayerName(match.playerB))}</strong>
+              <span>Jogador B</span>
+            </div>
+          </div>
+
+          ${renderMatchReportSummary(match)}
+
+          ${renderMatchSupportPanel(match)}
+
+          ${renderMatchResultForm(match)}
+
+          <div class="match-detail-actions">
+            ${playerActions}
+            ${adminActions}
+            ${noActions}
+          </div>
+
+          ${
+            String(activeMatchChatId) === String(match.id)
+              ? renderMatchChatPanel(match)
+              : ""
+          }
+        </div>
+      `;
+    }
+
+        function refreshSelectedTournamentView() {
+      const tournament = getSelectedTournament();
+
+      if (!tournament) {
+        return;
+      }
+
+      renderTournamentManager();
+      renderStructurePreview(tournament);
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+    }
+
+        function renderBracketMatch(match, options = {}) {
+      normalizeMatchWorkflow(match);
+
+      const classes = [
+        "playoff-bracket-match",
+        options.isFirstRound ? "is-first-round" : "",
+        options.isLastRound ? "is-last-round" : "",
+        options.matchIndex % 2 === 0 ? "is-pair-top" : "is-pair-bottom"
+      ].join(" ");
+
+      const gridStyle = options.gridRow
+        ? `style="grid-row: ${options.gridRow}; --connector-height: ${options.connectorHeight}px;"`
+        : "";
+
+      return `
+        <div class="${classes}" ${gridStyle}>
+          <span class="bracket-connector bracket-connector-in"></span>
+          <span class="bracket-connector bracket-connector-out"></span>
+          <span class="bracket-connector bracket-connector-vertical"></span>
+
+          ${renderBracketMatchPlayer(match, "playerA")}
+          <div class="playoff-bracket-vs">vs</div>
+          ${renderBracketMatchPlayer(match, "playerB")}
+
+          <div class="match-workflow-status">
+            ${escapeHTML(getMatchResultStatusLabel(match))}
+          </div>
+
+          ${renderMatchSupportBadge(match)}
+
+          ${renderMatchWorkflowActions(match)}
+        </div>
+      `;
+    }
+
+           function renderPlayoffBracket(playoffs) {
+      const baseMatchCount = playoffs.rounds[0] ? playoffs.rounds[0].matches.length : 1;
+      const slotHeight = 178;
+
+      return `
+        <div class="playoff-bracket-wrapper">
+          <div class="playoff-bracket">
+            ${playoffs.rounds.map((round, roundIndex) => {
+              const span = Math.pow(2, roundIndex);
+              const isFirstRound = roundIndex === 0;
+              const isLastRound = roundIndex === playoffs.rounds.length - 1;
+              const connectorHeight = slotHeight * span;
+
+              return `
+                <div class="playoff-bracket-round">
+                  <div class="playoff-bracket-round-title">
+                    ${escapeHTML(round.name)}
+                  </div>
+
+                  <div
+                    class="playoff-bracket-grid"
+                    style="
+                      --base-match-count: ${baseMatchCount};
+                      --bracket-slot-height: ${slotHeight}px;
+                    "
+                  >
+                    ${round.matches.map((match, matchIndex) => {
+                      const startRow = matchIndex * span + 1;
+                      const gridRow = `${startRow} / span ${span}`;
+
+                      return renderBracketMatch(match, {
+                        matchIndex,
+                        isFirstRound,
+                        isLastRound,
+                        gridRow,
+                        connectorHeight
+                      });
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+        function renderStandalonePlayoffMatch(match) {
+      if (!match) {
+        return "";
+      }
+
+      normalizeMatchWorkflow(match);
+
+      return `
+        <div class="playoff-bracket-match is-last-round">
+          ${renderBracketMatchPlayer(match, "playerA")}
+          <div class="playoff-bracket-vs">vs</div>
+          ${renderBracketMatchPlayer(match, "playerB")}
+
+          <div class="match-workflow-status">
+            ${escapeHTML(getMatchResultStatusLabel(match))}
+          </div>
+
+          ${renderMatchSupportBadge(match)}
+
+          ${renderMatchWorkflowActions(match)}
+        </div>
+      `;
+    }
+
+    function renderSplitPlayoffBracket(playoffs) {
+      return `
+        <div class="playoff-sides-grid">
+          ${playoffs.sides.map((side) => `
+            <div class="playoff-side-block">
+              <div class="playoff-side-title">
+                ${escapeHTML(side.label)} — ${side.totalPlayers} jogadores
+              </div>
+
+              ${renderPlayoffBracket({ rounds: side.rounds })}
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="playoff-finals-area">
+          <div class="playoff-final-card">
+            <div class="playoff-bracket-round-title">
+              ${escapeHTML(playoffs.final.name)}
+            </div>
+
+            ${renderStandalonePlayoffMatch(playoffs.final)}
+          </div>
+
+          <div class="playoff-final-card">
+            <div class="playoff-bracket-round-title">
+              ${escapeHTML(playoffs.thirdPlace.name)}
+            </div>
+
+            ${renderStandalonePlayoffMatch(playoffs.thirdPlace)}
+          </div>
+        </div>
+      `;
+    }
+
+         function renderPlayoffsPanel(structure) {
+      const playoffs = structure.playoffs || {
+        status: "waiting-group-results"
+      };
+
+      const groupStageFinished = isGroupStageFinished(structure);
+
+      if (playoffs.status !== "generated") {
+        return `
+          <div class="playoff-panel">
+            <h5>Playoffs</h5>
+            <p>
+              Os playoffs serão gerados automaticamente usando as posições classificadas de cada grupo.
+              ${
+                groupStageFinished
+                  ? "A fase de grupos está finalizada. Você já pode gerar a chave."
+                  : "Finalize todas as partidas dos grupos para liberar a geração da chave."
+              }
+            </p>
+
+            <button type="button" data-action="generate-group-playoffs">
+              Gerar bracket com classificados
+            </button>
+          </div>
+        `;
+      }
+
+      const playoffVisual = playoffs.mode === "split-sides"
+        ? renderSplitPlayoffBracket(playoffs)
+        : `
+          ${renderPlayoffBracket(playoffs)}
+
+          <div class="playoff-third-place">
+            <div class="playoff-bracket-round-title">
+              ${escapeHTML(playoffs.thirdPlace.name)}
+            </div>
+
+            ${renderStandalonePlayoffMatch(playoffs.thirdPlace)}
+          </div>
+        `;
+
+      return `
+        <div class="playoff-panel">
+          <h5>Playoffs gerados</h5>
+          <p>
+            ${playoffs.totalQualified} classificados enviados para a fase final.
+            ${playoffs.mode === "split-sides"
+              ? "Modelo dividido em Chave A e Chave B, com Final Geral e disputa de terceiro lugar."
+              : "Modelo em bracket única, com disputa de terceiro lugar."}
+          </p>
+
+          <button type="button" class="btn-secondary btn-small" data-action="generate-group-playoffs">
+            Regerar bracket
+          </button>
+
+          ${renderSupportOverview(playoffs)}
+
+          ${playoffVisual}
+
+          ${renderActivePlayoffMatchPanel(playoffs)}
+        </div>
+      `;
+    }
+
+        function renderGroupsStructure(structure) {
+      const playoffFormatLabel = structure.settings.playoffFormat === "single-elimination"
+        ? "Eliminação simples"
+        : "Double Elimination futuro";
+
+      return `
+        <div class="structure-card">
+          <h4>${escapeHTML(structure.label)}</h4>
+          <p class="manager-meta">
+            ${structure.playersUsed} participantes em ${structure.settings.groupCount} grupos.
+            Classificam ${structure.settings.advancePerGroup} por grupo, totalizando ${structure.settings.playoffQualifiedTotal} classificados.
+            Playoffs: ${playoffFormatLabel}.
+            Terceiro lugar: ${structure.settings.thirdPlaceMatch ? "Sim" : "Não"}.
+          </p>
+
+          ${renderBulkResultActions("Na fase de grupos, os resultados atualizam a tabela de cada grupo separadamente.")}
+
+          ${renderPlayoffsPanel(structure)}
+        </div>
+
+        <div class="structure-grid">
+          ${structure.groups.map((group) => `
+            <div class="structure-card">
+              <h4>${escapeHTML(group.name)}</h4>
+              <p class="manager-meta">
+                Jogadores: ${group.players.map((player) => escapeHTML(player.nickname)).join(", ")}
+              </p>
+
+              ${renderStandingsTable(group.standings, structure.settings.advancePerGroup)}
+
+              <div class="match-list">
+                ${group.rounds.map((round) => `
+                  <div class="match-round-title">${escapeHTML(round.name)}</div>
+                  ${renderEditableMatchRows(round.matches)}
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderDoubleEliminationStructure(structure) {
+      return `
+        <div class="structure-card">
+          <h4>${escapeHTML(structure.label)}</h4>
+          <p class="manager-meta">
+            ${structure.playersUsed} participantes em ${structure.settings.targetSlots} slots.
+            Esta primeira geração cria a rodada inicial da Winners Bracket.
+          </p>
+        </div>
+
+        <div class="structure-grid">
+          ${structure.winnersBracket.map((round) => `
+            <div class="structure-card">
+              <h4>${escapeHTML(round.name)}</h4>
+              <div class="match-list">${renderMatchRows(round.matches)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderStructurePreview(tournament) {
+      const structure = tournament ? tournament.structure : null;
+
+      if (!structure) {
+        structureOutput.innerHTML = `
+          <div class="structure-empty">
+            Nenhuma estrutura gerada ainda. Cadastre participantes, confirme o check-in quando necessário e clique em “Gerar estrutura do torneio”.
+          </div>
+        `;
+        return;
+      }
+
+      if (structure.type === "league") {
+        structureOutput.innerHTML = renderLeagueStructure(structure);
+        return;
+      }
+
+      if (structure.type === "groups-playoffs") {
+        structureOutput.innerHTML = renderGroupsStructure(structure);
+        return;
+      }
+
+      if (structure.type === "double-elimination") {
+        structureOutput.innerHTML = renderDoubleEliminationStructure(structure);
+        return;
+      }
+
+      structureOutput.innerHTML = `<div class="structure-empty">Formato ainda sem renderização visual.</div>`;
+    }
+
+    function openTournamentManager(tournamentId) {
+      selectedTournamentId = tournamentId;
+
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!tournament) {
+        alert("Torneio não encontrado.");
+        selectedTournamentId = null;
+        return;
+      }
+
+      renderTournamentManager();
+      renderStructurePreview(tournament);
+      managerArea.classList.remove("hidden");
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+
+      managerArea.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    function renderTournamentManager() {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!tournament) {
+        managerArea.classList.add("hidden");
+        selectedTournamentId = null;
+        return;
+      }
+
+      if (!tournament.participants) {
+        tournament.participants = [];
+      }
+
+      const participants = tournament.participants;
+      const checkedParticipants = participants.filter((participant) => participant.checkin).length;
+      const maxPlayers = tournament.settings ? tournament.settings.maxPlayers : 0;
+
+      managerTitle.textContent = `Gerenciar: ${tournament.title}`;
+      managerMeta.textContent = `${tournament.game} | ${tournament.formatLabel} | ${participants.length}/${maxPlayers} participantes | Check-in: ${checkedParticipants}/${participants.length}`;
+
+      if (participants.length === 0) {
+        participantCounter.textContent = "Nenhum participante cadastrado.";
+        participantList.innerHTML = `
+          <div class="saved-item">
+            <span>Adicione participantes para começar a montar o torneio.</span>
+          </div>
+        `;
+        return;
+      }
+
+      participantCounter.textContent = `${participants.length}/${maxPlayers} participantes cadastrados. ${checkedParticipants} com check-in confirmado.`;
+
+      participantList.innerHTML = participants
+        .map((participant) => `
+          <div class="participant-item">
+            <div class="participant-info">
+              <strong>${escapeHTML(participant.nickname)}</strong>
+              <span>
+                Time: ${escapeHTML(participant.team || "Sem time")} |
+                Personagem: ${escapeHTML(participant.character || "Não informado")} |
+                Plataforma: ${escapeHTML(participant.platform)}
+              </span>
+
+              <div class="status-pill ${participant.checkin ? "checked" : "pending"}">
+                ${participant.checkin ? "Check-in confirmado" : "Check-in pendente"}
+              </div>
+            </div>
+
+            <div class="participant-actions">
+              <button type="button" class="btn-secondary btn-small" data-action="toggle-checkin" data-id="${participant.id}">
+                ${participant.checkin ? "Desfazer check-in" : "Confirmar check-in"}
+              </button>
+
+              <button type="button" class="btn-secondary btn-small" data-action="remove-participant" data-id="${participant.id}">
+                Remover
+              </button>
+            </div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function addParticipantToSelectedTournament() {
+      const tournament = getTournamentById(selectedTournamentId);
+
+      if (!tournament) {
+        alert("Nenhum torneio selecionado.");
+        return;
+      }
+
+      const participants = tournament.participants || [];
+      const maxPlayers = tournament.settings ? tournament.settings.maxPlayers : 0;
+
+      if (participants.length >= maxPlayers) {
+        alert("Este torneio já atingiu o limite de participantes.");
+        return;
+      }
+
+      const nickname = document.getElementById("participantNickname").value.trim();
+
+      if (!nickname) {
+        alert("Digite o nickname do participante.");
+        return;
+      }
+
+      const alreadyExists = participants.some((participant) => {
+        return participant.nickname.toLowerCase() === nickname.toLowerCase();
+      });
+
+      if (alreadyExists) {
+        alert("Já existe um participante com esse nickname neste torneio.");
+        return;
+      }
+
+      const participant = {
+        id: `player-${Date.now()}`,
+        nickname,
+        team: document.getElementById("participantTeam").value.trim(),
+        character: document.getElementById("participantCharacter").value.trim(),
+        platform: document.getElementById("participantPlatform").value,
+        checkin: document.getElementById("participantCheckin").value === "checked",
+        status: "registered",
+        createdAt: new Date().toISOString()
+      };
+
+      tournament.participants = [...participants, participant];
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      participantForm.reset();
+
+      renderTournamentManager();
+      renderSavedTournaments();
+      renderStructurePreview(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+    }
+
+    function toggleParticipantCheckin(participantId) {
+      const tournament = getTournamentById(selectedTournamentId);
+      if (!tournament) return;
+
+      tournament.participants = tournament.participants.map((participant) => {
+        return participant.id === participantId
+          ? { ...participant, checkin: !participant.checkin }
+          : participant;
+      });
+
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      renderTournamentManager();
+      renderSavedTournaments();
+      renderStructurePreview(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+    }
+
+    function removeParticipant(participantId) {
+      const tournament = getTournamentById(selectedTournamentId);
+      if (!tournament) return;
+
+      const confirmRemove = confirm("Remover este participante do torneio?");
+      if (!confirmRemove) return;
+
+      tournament.participants = tournament.participants.filter((participant) => participant.id !== participantId);
+      tournament.updatedAt = new Date().toISOString();
+
+      updateTournament(tournament);
+      renderTournamentManager();
+      renderSavedTournaments();
+      renderStructurePreview(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+    }
+
+    function clearForm() {
+      form.reset();
+      updateFormatInfo();
+      successMessage.classList.add("hidden");
+      previewOutput.textContent = "Nenhum torneio criado ainda.";
+    }
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      if (!validateTournamentForm()) return;
+
+      const tournament = createTournamentObject();
+      saveTournament(tournament);
+
+      previewOutput.textContent = JSON.stringify(tournament, null, 2);
+      successMessage.classList.remove("hidden");
+
+      renderSavedTournaments();
+    });
+
+    document.getElementById("clearForm").addEventListener("click", clearForm);
+
+    savedList.addEventListener("click", function(event) {
+      const button = event.target.closest("[data-action='manage-tournament']");
+      if (!button) return;
+
+      openTournamentManager(button.dataset.id);
+    });
+
+    selectAllSavedTournamentsButton.addEventListener("click", function() {
+      setSavedTournamentsSelection(true);
+    });
+
+    unselectAllSavedTournamentsButton.addEventListener("click", function() {
+      setSavedTournamentsSelection(false);
+    });
+
+    deleteSelectedTournamentsButton.addEventListener("click", deleteSelectedTournaments);
+
+    closeManager.addEventListener("click", function() {
+      managerArea.classList.add("hidden");
+      selectedTournamentId = null;
+    });
+
+    participantForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+      addParticipantToSelectedTournament();
+    });
+
+    participantList.addEventListener("click", function(event) {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      const action = button.dataset.action;
+      const participantId = button.dataset.id;
+
+      if (action === "toggle-checkin") {
+        toggleParticipantCheckin(participantId);
+      }
+
+      if (action === "remove-participant") {
+        removeParticipant(participantId);
+      }
+    });
+
+    dynamicSettings.addEventListener("change", function(event) {
+      if (event.target.id === "playoffQualifiedTotal") {
+        updateGroupPresetOptions();
+      }
+
+      if (event.target.id === "groupPreset") {
+        updateGroupMathHint();
+      }
+    });
+
+    maxPlayersInput.addEventListener("input", function() {
+      if (formatSelect.value === "groups-playoffs") {
+        updateGroupMathHint();
+      }
+    });
+
+    structureOutput.addEventListener("input", function(event) {
+      const isScoreInput = event.target.matches("[data-score-a], [data-score-b]");
+      if (!isScoreInput) return;
+
+      const matchCard = event.target.closest("[data-match-card]");
+      if (!matchCard) return;
+
+      const checkbox = matchCard.querySelector("[data-select-result]");
+
+      if (checkbox) {
+        checkbox.checked = true;
+      }
+
+      updateDraftFromCard(matchCard);
+    });
+
+    structureOutput.addEventListener("change", function(event) {
+      const isCheckbox = event.target.matches("[data-select-result]");
+      if (!isCheckbox) return;
+
+      const matchCard = event.target.closest("[data-match-card]");
+      if (!matchCard) return;
+
+      updateDraftFromCard(matchCard);
+    });
+
+     structureOutput.addEventListener("click", function(event) {
+      const button = event.target.closest("[data-action]");
+
+      if (!button) {
+        return;
+      }
+
+      const action = button.dataset.action;
+
+      if (action === "generate-group-playoffs") {
+        event.preventDefault();
+        generatePlayoffsFromGroups();
+        return;
+      }
+
+      if (action === "open-match-workflow") {
+        event.preventDefault();
+
+        activePlayoffMatchId = button.dataset.matchId || null;
+                activeMatchChatId = null;
+        refreshSelectedTournamentView();
+
+        setTimeout(() => {
+          const panel = document.querySelector(".match-detail-panel");
+
+          if (panel) {
+            panel.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+            });
+          }
+        }, 0);
+
+        return;
+      }
+
+      if (action === "close-match-workflow") {
+        event.preventDefault();
+
+        activePlayoffMatchId = null;
+                activeMatchChatId = null;
+        refreshSelectedTournamentView();
+
+        return;
+      }
+
+            if (action === "report-playoff-result") {
+        event.preventDefault();
+        savePlayoffResult(button.dataset.matchId);
+        return;
+      }
+
+      if (action === "confirm-playoff-result") {
+        event.preventDefault();
+        confirmPlayoffResult(button.dataset.matchId);
+        return;
+      }
+
+      if (action === "dispute-playoff-result") {
+        event.preventDefault();
+        disputePlayoffResult(button.dataset.matchId);
+        return;
+      }
+
+      if (action === "request-match-support") {
+        event.preventDefault();
+
+        requestMatchSupport(button.dataset.matchId);
+        return;
+      }
+
+            if (action === "review-match-support") {
+        event.preventDefault();
+
+        reviewMatchSupport(button.dataset.matchId);
+        return;
+      }
+
+      if (action === "resolve-match-support") {
+        event.preventDefault();
+
+        resolveMatchSupport(button.dataset.matchId);
+        return;
+      }
+
+      if (action === "open-match-chat") {
+        event.preventDefault();
+
+        activeMatchChatId = button.dataset.matchId || activePlayoffMatchId || null;
+        activePlayoffMatchId = activeMatchChatId;
+
+        refreshSelectedTournamentView();
+
+        setTimeout(() => {
+          const panel = document.querySelector(".match-chat-panel");
+
+          if (panel) {
+            panel.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+            });
+          }
+        }, 0);
+
+        return;
+      }
+
+            if (action === "send-match-chat") {
+        event.preventDefault();
+
+        sendMatchChatMessage(button.dataset.matchId);
+        return;
+      }
+
+      if (action === "close-match-chat") {
+        event.preventDefault();
+
+        activeMatchChatId = null;
+        refreshSelectedTournamentView();
+        return;
+      }
+
+      if (action === "save-selected-results") {
+        event.preventDefault();
+        saveSelectedResults();
+        return;
+      }
+
+      if (action === "select-all-results") {
+        event.preventDefault();
+        setAllSelection(true);
+        return;
+      }
+
+      if (action === "unselect-all-results") {
+        event.preventDefault();
+        setAllSelection(false);
+        return;
+      }
+
+      if (action === "clear-selected-results") {
+        event.preventDefault();
+        clearSelectedResults();
+        return;
+      }
+
+      if (action === "clear-all-results") {
+        event.preventDefault();
+        clearAllResults();
+        return;
+      }
+
+      const matchId = button.dataset.matchId;
+      const matchCard = button.closest("[data-match-card]");
+
+      if (action === "save-single-result") {
+        event.preventDefault();
+        saveSingleResult(matchId, matchCard);
+        return;
+      }
+
+      if (action === "clear-single-result") {
+        event.preventDefault();
+        clearSingleResult(matchId);
+        return;
+      }
+    });
+
+    generateStructureButton.addEventListener("click", generateTournamentStructure);
+    formatSelect.addEventListener("change", updateFormatInfo);
+
+    initAccessControl();
+    updateFormatInfo();
+    renderSavedTournaments();
+     
+  </script>
+</body>
+</html>
